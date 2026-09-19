@@ -4,9 +4,12 @@
 
 The local Planner server watches `projects/Mapas Referencia` and persists
 coordinate-free knowledge while Agente RME AI and Workspace remain online.
-Reference maps are evidence for style and construction grammar only. Their source
-coordinates, tile stacks, chunks, screenshots, and geometry are never exposed to a
-model or reused by the Planner.
+Reference maps are evidence for reusable mapping ideas and construction grammar.
+The Planner may learn normalized topology motifs, relative spatial relationships,
+construction sequences, proportions, route flow, biome transitions, material
+mixtures, and decoration logic. It must recombine that evidence under a new seed.
+Absolute source coordinates and literal tile stacks are not reusable because the
+result must remain a new design rather than a reproduction.
 
 ## Refresh lifecycle
 
@@ -53,6 +56,8 @@ Connector membership comes from Canary/RME
 ## Planner contract
 
 The certified reference brief can provide family coverage, biome-family mixtures,
-and vertical connector statistics. These values guide original topology. Exact
-source geometry remains unavailable and every generated map still passes material,
-similarity, gameplay, visual, and OTBM roundtrip gates.
+vertical connector statistics, normalized topology motifs, relative layout grammar,
+and staged construction patterns. These values guide a newly generated topology.
+The Similarity Guard rejects literal or substantially identical reproduction, not
+legitimate reuse of an idea or mapping technique. Every generated map still passes
+material, gameplay, visual, originality, and OTBM roundtrip gates.

@@ -5,7 +5,7 @@ description: Mandatory preflight for all coding, debugging, testing, building, p
 
 # RME OpenTibia Code Guardian
 
-Read `/AGENTS.md` and `/docs/wiki/AI_CODE_GUARDIAN.md`. Run the installed `rme-opentibia-code-guardian` preflight when available. Inspect and cite the current source or official data that owns the behavior, trace the active runtime consumer, then implement through certified shared services. Stop when evidence is missing. Validate the real entry point and never invent IDs, flags, materials, brushes, OTBM rules, renderer behavior, or passing results.
+Read `/AGENTS.md` and `/docs/wiki/AI_CODE_GUARDIAN.md`. Run the installed `rme-opentibia-code-guardian` preflight when available. Inspect and cite the current source or official data that owns the behavior, trace the active runtime consumer, then implement through certified shared services. Stop when evidence is missing. Validate the real entry point and never invent IDs, flags, materials, brushes, OTBM rules, renderer behavior, or passing results. Reference maps may teach reusable design ideas, normalized topology motifs, proportions, construction order, route and combat-flow grammar, biome transitions, material mixtures, family adjacency, and decoration logic. Recombine them into a new seeded design; reject literal tile-for-tile reproduction, absolute-coordinate reuse, or a substantially identical output.
 
 Before commit or push, run `python scripts/github_size_guard.py --tracked --history`. Normal Git blobs must remain below 95 MiB; large generated or binary artifacts belong in local regeneration, GitHub Releases, or deliberately configured Git LFS.
 

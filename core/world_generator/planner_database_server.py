@@ -343,6 +343,15 @@ class PlannerDatabaseApplication:
             preferences = {"mode": mode}
             self._write_ai_preferences(preferences)
             return {"status": "PASS", **preferences}
+        if route == "/v1/ai/preferences/key":
+            provider = str(payload.get("provider", "")).strip().lower()
+            if provider not in {"ollama", "openrouter", "paxsenix", "custom"}:
+                raise ValueError("unsupported AI provider")
+            secret = str(payload.get("api_key", "")).strip()
+            if len(secret) < 12:
+                raise ValueError("API key is too short")
+            self.models.secret_store.set(provider, secret)
+            return {"status": "PASS", "provider": provider, "configured": True}
         if route == "/v1/experience/start":
             experience_id = self.experience.start_experience(
                 str(payload.get("objective", "")),

@@ -14,7 +14,7 @@ This policy is mandatory before any AI or human-assisted coding in Agente RME AI
 - Invented item IDs, flags, sprite properties, border orientation, brush behavior, OTBM nodes, or material families.
 - Name-based classification when exact OTB, appearance, catalog, or material data exists.
 - Placeholder success, silent fallbacks, mock engines in production paths, duplicate render/brush/map cores, and speculative compatibility layers.
-- Copying geometry from reference maps. Only abstract, provenance-bearing style metrics may be learned.
+- Literal tile-for-tile reproduction, reuse of absolute source coordinates, or generation of a substantially identical map. Learning and recombining design ideas, normalized topology motifs, construction order, proportions, flow, material mixtures, transitions, and decoration grammar is explicitly allowed.
 - UI code that bypasses certified shared services or writes direct tile stacks.
 
 ## Required path

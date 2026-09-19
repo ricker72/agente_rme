@@ -6,7 +6,7 @@ Read `docs/wiki/README.md`, `docs/wiki/AI_CODE_GUARDIAN.md`, and the relevant wi
 
 Do not invent OpenTibia IDs, flags, materials, brushes, borders, OTBM behavior, renderer rules, or successful results. Do not add placeholder production code, duplicate engines, direct AI-to-tile writes, or speculative compatibility code. If authoritative evidence cannot be found, stop and report the missing specification.
 
-Workspace changes must preserve the shared certified engine boundary. Reference maps provide abstract style evidence only; never copy their geometry.
+Workspace changes must preserve the shared certified engine boundary. Reference maps may teach design ideas, construction sequences, normalized topology motifs, proportions, material mixtures, biome transitions, route grammar, and family relationships. Recombine that evidence into a new seeded layout; do not reproduce a source map tile-for-tile or retain its absolute coordinates.
 
 Before committing or pushing, run `python scripts/github_size_guard.py --tracked --history`. Never add a normal Git blob of 95 MiB or more. Generated datasets, Planner databases, maps, official assets, debug symbols, bundles, and builds belong in local storage, deterministic regeneration, Git LFS by explicit decision, or GitHub Releases.
 

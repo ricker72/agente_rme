@@ -15,16 +15,17 @@
 
 The current compact Krailos profile uses official semantic families only: Krailos plants, forest shrubs, Krailos rocks, dry rock details, Krailos mountains, and dark fungi. The weights are targets, not permission to exceed each family's maximum share.
 
-Reference maps contribute ratios and grammar, never copied coordinates or tile stacks. Generated geometry remains original and is protected by the Similarity Guard.
+Reference maps contribute ratios, grammar, normalized motifs, relative spatial ideas, and construction techniques. The Planner may recombine those ideas into a new seeded design. Absolute coordinates and literal tile stacks are excluded only to prevent reproduction of the same map; the Similarity Guard must not reject legitimate reuse of a mapping idea.
 
 ## Complete reference corpus
 
 The Planner server continuously scans every `.otbm` under
 `projects/Mapas Referencia`. It derives official brush-family coverage,
-coordinate-free biome-family adjacency, and vertical connector support. This lets
+biome-family adjacency, normalized topology motifs, relative layout evidence, and
+vertical connector support. This lets
 the Planner distinguish, for example, a mountain surface from its stairs, ramps,
-walls, borders, and neighboring nature families without copying the source
-mountain footprint.
+walls, borders, and neighboring nature families while creating a different
+mountain footprint from the learned design principles.
 
 Only GroundBrush, DoodadBrush, and WallBrush roles participate in ecological
 mixture statistics. Carpet, table, and border memberships remain available in
@@ -50,6 +51,6 @@ as density and compatibility evidence, not as fixed output quotas.
 
 When a prompt explicitly names Roshamuul, the reference selector prioritizes
 this profile over generic thematic matches such as mountain or cave maps.
-Neither the Planner nor a model receives source coordinates, tile stacks, or
-screenshots. Generated geometry must remain original and pass the Similarity
-Guard.
+Neither the Planner nor a model may reuse absolute source coordinates or literal
+tile stacks. It may receive derived design ideas and normalized motifs. Generated
+geometry must be a new seeded composition and pass the Similarity Guard.

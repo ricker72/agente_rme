@@ -34,9 +34,13 @@ class CertifiedMaterialBriefBuilder:
             brushes = self._select_brushes(connection, tokens, usage, brush_limit)
             entries = [self._brush_entry(connection, row) for row in brushes]
             entries = [entry for entry in entries if entry is not None]
+            catalog_index = self._catalog_index(connection)
             town_profiles = self._town_profiles(connection, town_names)
             catalog_version = self._catalog_version(connection)
-        allowed_keys = [entry["key"] for entry in entries]
+        # The model may plan with any certified material, not only the
+        # objective-ranked detail subset.  Materialization still resolves the
+        # selected key through the certified Brush Engine.
+        allowed_keys = [entry["key"] for entry in catalog_index]
         digest_source = json.dumps(
             {"version": catalog_version, "keys": allowed_keys},
             sort_keys=True,
@@ -51,6 +55,7 @@ class CertifiedMaterialBriefBuilder:
             "placement_authority": "RME Brush Engine",
             "selection_policy": "AI selects allowed keys; engine resolves IDs, chance, neighbors and stack order",
             "allowed_material_keys": allowed_keys,
+            "catalog_index": catalog_index,
             "brushes": entries,
             "reference_profiles": town_profiles,
             "constraints": [
@@ -221,6 +226,29 @@ class CertifiedMaterialBriefBuilder:
         elif kind == "doodad":
             entry["placement"] = "weighted alternatives/composites resolved by DoodadBrush"
         return entry
+
+    @staticmethod
+    def _catalog_index(connection: sqlite3.Connection) -> list[dict[str, Any]]:
+        """Expose every certified material choice without exposing concrete IDs."""
+        rows = connection.execute(
+            "SELECT name,type FROM rme_brushes "
+            "WHERE type IN ('ground','wall','doodad','carpet','table') ORDER BY type,name"
+        ).fetchall()
+        return [
+            {
+                "key": f"{str(row['type']).lower()}/{_key_fragment(str(row['name']))}",
+                "name": str(row["name"]),
+                "type": str(row["type"]).lower(),
+                "orientation_contract": (
+                    "AutoBorder resolves edge orientation from neighbors"
+                    if str(row["type"]).lower() == "ground"
+                    else "WallBrush resolves horizontal, vertical, corner, pole and door orientation"
+                    if str(row["type"]).lower() == "wall"
+                    else "Certified brush placement and source-defined alternatives"
+                ),
+            }
+            for row in rows
+        ]
 
     @staticmethod
     def _town_profiles(connection: sqlite3.Connection, towns: Iterable[str]) -> list[dict[str, Any]]:

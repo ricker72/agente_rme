@@ -29,6 +29,9 @@ the Workspace startup gate; a metadata-only folder must fail validation.
 - WallBrush resolves alignment before selecting a positive-chance member and reorients affected neighbors in the same action.
 - DoodadBrush selects one weighted alternative and preserves composite offsets and stack order.
 - AutoBorder uses the complete eight-neighbor mask and can emit several border pieces per tile.
+- GroundBrush outer-border detection includes an optional border, matching
+  `ground_brush.h::hasOuterBorder()`; this is required for official
+  optional-only ladder/trapdoor grounds.
 - Table and carpet connected-item post-processing is independent from AutoMagic.
 - OTBM loaded stack order is retained; the renderer does not broadly resort it.
 - Every emitted item is sprite-backed and certified by exact ItemType flags.
@@ -92,6 +95,8 @@ The command contract was audited against
   hierarchy and shortcuts. A visible command is connected only when the
   Workspace owns a certified operation. Unsupported commands remain disabled;
   they must never report placeholder success.
+- Canvas digit hotkeys follow `map_display.cpp::OnKeyDown`: `Ctrl+0..9`
+  stores the current position or registered brush, and bare `0..9` recalls it.
 - `Find on Map` scans floors 0 through 15. `Find on Selection` is restricted to
   the committed selection. Unique ID, Action ID, nested-container, writeable,
   and duplicate searches use lossless item attributes and exact ItemType flags.

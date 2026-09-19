@@ -5,11 +5,17 @@ from __future__ import annotations
 from pathlib import Path
 from threading import RLock
 from typing import Any
+import logging
+import os
+import threading
+import time
 
 from core.world_generator.color_first_map_pipeline import generate_color_first_map
 from core.world_generator.experience_learning_loop import ExperienceLearningLoop
 from core.world_generator.planner_database_client import PlannerDatabaseClient
 from core.editor.planner_bridge import WorkspacePlannerBridge
+
+logger = logging.getLogger("rme_agent.workspace_agent_service")
 
 
 class WorkspaceAgentService:
@@ -31,6 +37,10 @@ class WorkspaceAgentService:
         self._prepared_objective = ""
         self._prepared_plan: Any | None = None
         self._prepared_audit: dict[str, Any] | None = None
+        # The local Planner server may need to load the configured Ollama model
+        # on its first request. Keep one explicit, bounded budget for the whole
+        # proposal and never allow an unbounded provider call.
+        self.propose_timeout_seconds = max(5.0, min(120.0, float(os.environ.get("RME_PLANNER_TIMEOUT_SECONDS", "120"))))
         try:
             self.learning = PlannerDatabaseClient(self.data_root)
             self.database_server_mode = "LOCAL_SERVER"
@@ -42,11 +52,44 @@ class WorkspaceAgentService:
         objective = " ".join(str(objective).split())
         if not objective:
             raise ValueError("Mapper objective cannot be empty")
-        plan, audit = self.planner.create_plan(objective)
+        started = time.monotonic()
+        result: dict[str, Any] = {}
+        failure: list[BaseException] = []
+        completed = threading.Event()
+
+        def run() -> None:
+            try:
+                provider_order = os.environ.get("RME_AI_PROVIDER_ORDER", "").strip().lower()
+                provider_mode = provider_order.split(",", 1)[0].strip() if provider_order else None
+                if provider_mode not in {None, "auto", "ollama", "openrouter", "paxsenix", "custom", "triple_consensus"}:
+                    provider_mode = None
+                plan, audit = self.planner.create_plan(objective, provider_mode=provider_mode)
+                result["plan"] = plan
+                result["audit"] = dict(audit)
+            except BaseException as exc:  # propagate the certified boundary failure
+                failure.append(exc)
+            finally:
+                completed.set()
+
+        worker = threading.Thread(target=run, name="RMEPlannerProposal", daemon=True)
+        worker.start()
+        if not completed.wait(self.propose_timeout_seconds):
+            logger.error("PLANNER_PROPOSAL_TIMEOUT objective_chars=%s elapsed_ms=%.1f timeout_s=%.1f", len(objective), (time.monotonic() - started) * 1000, self.propose_timeout_seconds)
+            return {
+                "status": "BLOCKED",
+                "blocker": "RME-AI-PLANNER-TIMEOUT",
+                "hierarchy": {"reason": "Certified Planner proposal exceeded its total time budget"},
+                "timing": {"elapsed_ms": (time.monotonic() - started) * 1000, "timeout_seconds": self.propose_timeout_seconds},
+            }
+        if failure:
+            raise failure[0]
+        plan = result["plan"]
+        audit = result["audit"]
         with self._prepared_lock:
             self._prepared_objective = objective
             self._prepared_plan = plan
             self._prepared_audit = dict(audit)
+        logger.info("PLANNER_PROPOSAL_READY elapsed_ms=%.1f", (time.monotonic() - started) * 1000)
         return audit
 
     def generate(

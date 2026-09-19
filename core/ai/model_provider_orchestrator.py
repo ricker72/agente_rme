@@ -37,6 +37,13 @@ _BOUNDS = {
     "verticality": (0.0, 1.0),
 }
 _SYSTEM_PROMPT = """You are the semantic planning layer of an OpenTibia RME map generator.
+Use only exact material keys from the certified catalog index. Treat the
+catalog as authoritative: do not substitute a visually similar material,
+invent a brush, or emit item/sprite IDs. For every selected GroundBrush, rely
+on its certified AutoBorder rules and neighbor orientation. For every selected
+WallBrush, rely on its certified WallBrush parts for horizontal, vertical,
+corner, pole, T and door orientation. The model specifies semantic material
+keys; the certified RME engine performs all concrete placement.
 Return one JSON object only. The certified_material_brief is a read-only allowlist built
 from the installed Canary/RME materials database. Its item and border IDs are technical
 evidence only. Never return IDs, source coordinates, Lua, SQL, paths, OTBM nodes, or
@@ -669,14 +676,31 @@ def _truncate_value_to_budget(value: Any, budget: int) -> Any:
 
 def _safe_material_brief(brief: dict[str, Any]) -> dict[str, Any]:
     brushes = []
-    allowed_keys: list[str] = []
+    allowed_keys = [
+        str(key)[:120] for key in list(brief.get("allowed_material_keys", ()))
+        if re.fullmatch(r"[a-z]+/[a-z0-9-]+", str(key))
+    ]
+    catalog_index = []
+    for raw in list(brief.get("catalog_index", ())):
+        if not isinstance(raw, dict):
+            continue
+        key = str(raw.get("key", ""))[:120]
+        if key not in allowed_keys:
+            continue
+        catalog_index.append({
+            "key": key,
+            "name": str(raw.get("name", ""))[:120],
+            "type": str(raw.get("type", ""))[:24],
+            "orientation_contract": str(raw.get("orientation_contract", ""))[:180],
+        })
     for raw in list(brief.get("brushes", ()))[:20]:
         if not isinstance(raw, dict):
             continue
         key = str(raw.get("key", ""))[:120]
         if not key or not re.fullmatch(r"[a-z]+/[a-z0-9-]+", key):
             continue
-        allowed_keys.append(key)
+        if key not in allowed_keys:
+            allowed_keys.append(key)
         entry = {
             "key": key,
             "name": str(raw.get("name", ""))[:120],
@@ -703,6 +727,7 @@ def _safe_material_brief(brief: dict[str, Any]) -> dict[str, Any]:
         "all_ids_certified": True,
         "placement_authority": "RME Brush Engine",
         "allowed_material_keys": allowed_keys,
+        "catalog_index": catalog_index,
         "brushes": brushes,
         "reference_profiles": list(brief.get("reference_profiles", ()))[:3],
         "constraints": [str(item)[:240] for item in list(brief.get("constraints", ()))[:8]],

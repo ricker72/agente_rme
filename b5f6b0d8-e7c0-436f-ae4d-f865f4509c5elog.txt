@@ -1,0 +1,19 @@
+Brush selected: sea [Ground]
+Brush selected: sea [Ground]
+Brush selected: sea [Ground]
+Brush selected: sea [Ground]
+Render: range=[107,117]-[150,140] checked=1664 drawn=0 total=0 cam=(128,128,z7) zoom=1.25
+Tibia.dat loaded: C:\Users\samatha\OneDrive\Desktop\Editor Alpha\Tibia\Tibia.dat (v1098)
+Brush selected: sea [Ground]
+Sprite file indexed: 338944 sprites; images decode on first use.
+Sprites loaded successfully.
+Brush selected: sea [Ground]
+Tibia.spr indexed: C:\Users\samatha\OneDrive\Desktop\Editor Alpha\Tibia\Tibia.spr
+All assets loaded. Ready.
+Brush selected: sea [Ground]
+Brush selected: sea [Ground]
+BrushPreview state: type=4597 pos=(126,137,7) size=0 circle=False
+BrushPreview state: type=4597 pos=(126,137,7) size=0 circle=False
+BrushPreview state: type=4597 pos=(126,137,7) size=0 circle=False
+BrushPreview draw: pos=(126,137,7) size=0
+BrushPreview state: type=4597 pos=(126,137,7) size=0 circle=False

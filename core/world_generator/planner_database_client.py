@@ -199,6 +199,9 @@ class PlannerDatabaseClient:
     def set_ai_mode(self, mode: str) -> dict[str, Any]:
         return self.request("/v1/ai/preferences/set", {"mode": mode})
 
+    def set_ai_api_key(self, provider: str, api_key: str) -> dict[str, Any]:
+        return self.request("/v1/ai/preferences/key", {"provider": provider, "api_key": api_key})
+
     def start_experience(self, objective: str, **kwargs: Any) -> str:
         payload = {"objective": objective, **kwargs}
         return str(self.request("/v1/experience/start", payload)["experience_id"])

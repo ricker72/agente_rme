@@ -5,6 +5,8 @@ from __future__ import annotations
 import copy
 import json
 import sqlite3
+import logging
+import time
 from collections import OrderedDict
 from pathlib import Path
 from types import SimpleNamespace
@@ -16,6 +18,8 @@ from core.world_generator.experience_learning_loop import ExperienceLearningLoop
 from core.world_generator.planner_database_client import PlannerDatabaseClient
 from core.world_generator.planner_material_brief import CertifiedMaterialBriefBuilder
 from core.ai.model_provider_orchestrator import ModelProviderOrchestrator
+
+logger = logging.getLogger("rme_agent.planner_bridge")
 
 if TYPE_CHECKING:
     from core.world_generator.mapper_planner import MapperPlan
@@ -80,17 +84,23 @@ class WorkspacePlannerBridge:
             self._query_cache.popitem(last=False)
         return [dict(row) for row in rows]
 
-    def create_plan(self, objective: str) -> tuple["MapperPlan", dict[str, Any]]:
+    def create_plan(self, objective: str, *, provider_mode: str | None = None) -> tuple["MapperPlan", dict[str, Any]]:
         from core.world_generator.hierarchical_architectural_planner import HierarchicalArchitecturalPlanner
         from core.world_generator.mapper_planner import build_mapper_plan
 
+        started = time.monotonic()
+        logger.info("PLANNER_STAGE_BEGIN stage=memory objective_chars=%s", len(objective))
         memory = self.memory()
+        logger.info("PLANNER_STAGE_END stage=memory elapsed_ms=%.1f", (time.monotonic() - started) * 1000)
+        stage_started = time.monotonic()
         experience_guidance = self.experience.guidance(objective)
+        logger.info("PLANNER_STAGE_END stage=experience_guidance elapsed_ms=%.1f", (time.monotonic() - stage_started) * 1000)
         reference_archetypes: list[dict[str, Any]] = []
         reference_scans: list[dict[str, Any]] = []
         world_town_scans: list[dict[str, Any]] = []
         quest_script_patterns: list[dict[str, Any]] = []
         if self.database_path.is_file():
+            stage_started = time.monotonic()
             queries = (
                 ("reference_archetypes", self.database.reference_archetypes),
                 ("reference_scans", self.database.reference_scans),
@@ -108,6 +118,7 @@ class WorkspacePlannerBridge:
             reference_scans = results["reference_scans"]
             world_town_scans = results["world_town_scans"]
             quest_script_patterns = results["quest_script_patterns"]
+            logger.info("PLANNER_STAGE_END stage=knowledge_queries elapsed_ms=%.1f", (time.monotonic() - stage_started) * 1000)
         ai_context = {
             "positive_rule_count": len(experience_guidance.get("positive_rules", ())),
             "negative_constraint_count": len(experience_guidance.get("negative_constraints", ())),
@@ -119,6 +130,7 @@ class WorkspacePlannerBridge:
         reference_brief: dict[str, Any] = {}
         technical_grammar: dict[str, Any] = {}
         try:
+            stage_started = time.monotonic()
             material_brief = (
                 self.experience.material_brief(objective)
                 if self.database_server_mode == "LOCAL_SERVER"
@@ -126,7 +138,9 @@ class WorkspacePlannerBridge:
             )
         except (OSError, RuntimeError, ValueError, sqlite3.Error) as exc:
             self.last_error = f"Material brief: {type(exc).__name__}: {exc}"
+        logger.info("PLANNER_STAGE_END stage=material_brief elapsed_ms=%.1f", (time.monotonic() - stage_started) * 1000)
         try:
+            stage_started = time.monotonic()
             if self.database_server_mode == "LOCAL_SERVER":
                 reference_brief = self.experience.reference_brief(objective)
             else:
@@ -135,23 +149,29 @@ class WorkspacePlannerBridge:
                 reference_brief = CertifiedReferenceBriefBuilder(self.database_path).build(objective)
         except (OSError, RuntimeError, ValueError, sqlite3.Error) as exc:
             self.last_error = f"Reference brief: {type(exc).__name__}: {exc}"
+        logger.info("PLANNER_STAGE_END stage=reference_brief elapsed_ms=%.1f", (time.monotonic() - stage_started) * 1000)
         try:
+            stage_started = time.monotonic()
             technical_grammar = self.database.rme_technical_grammar(objective)
         except (OSError, RuntimeError, ValueError, sqlite3.Error, json.JSONDecodeError) as exc:
             self.last_error = f"RME grammar: {type(exc).__name__}: {exc}"
+        logger.info("PLANNER_STAGE_END stage=technical_grammar elapsed_ms=%.1f", (time.monotonic() - stage_started) * 1000)
         ai_context["certified_material_brief"] = material_brief
         ai_context["certified_reference_brief"] = reference_brief
         ai_context["certified_rme_grammar"] = technical_grammar
         ai_context["validated_experience_rules"] = experience_guidance
         try:
+            stage_started = time.monotonic()
             ai_proposal = (
-                self.experience.ai_plan(objective, context=ai_context)
-                if self.database_server_mode == "LOCAL_SERVER"
-                else self.model_orchestrator.propose(objective, context=ai_context)
+                    self.experience.ai_plan(objective, context=ai_context, mode=provider_mode)
+                    if self.database_server_mode == "LOCAL_SERVER"
+                    else self.model_orchestrator.propose(objective, context=ai_context, mode=provider_mode)
             )
         except (OSError, RuntimeError, ValueError) as exc:
             self.last_error = f"AI gateway: {type(exc).__name__}: {exc}"
             ai_proposal = self.model_orchestrator.propose(objective, context=ai_context)
+        logger.info("PLANNER_STAGE_END stage=ai_proposal elapsed_ms=%.1f", (time.monotonic() - stage_started) * 1000)
+        stage_started = time.monotonic()
         plan = build_mapper_plan(
             city_blueprint={},
             hunt_blueprint={},
@@ -198,6 +218,7 @@ class WorkspacePlannerBridge:
             semantic_ai_guidance=ai_proposal.get("guidance", {}),
         )
         plan.reference_style.setdefault("semantic_ai", {})["proposal_id"] = str(ai_proposal.get("proposal_id", ""))
+        logger.info("PLANNER_STAGE_END stage=build_mapper_plan elapsed_ms=%.1f total_ms=%.1f", (time.monotonic() - stage_started) * 1000, (time.monotonic() - started) * 1000)
         try:
             hierarchy = HierarchicalArchitecturalPlanner(self.root).enrich(plan)
         except (OSError, sqlite3.Error, ValueError) as exc:
@@ -290,6 +311,11 @@ class WorkspacePlannerBridge:
         if self.database_server_mode != "LOCAL_SERVER":
             raise RuntimeError("AI preferences require the local Planner server")
         return self.experience.set_ai_mode(mode)
+
+    def set_ai_api_key(self, provider: str, api_key: str) -> dict[str, Any]:
+        if self.database_server_mode != "LOCAL_SERVER":
+            raise RuntimeError("AI credentials require the local Planner server")
+        return self.experience.set_ai_api_key(provider, api_key)
 
 
 __all__ = ["WorkspacePlannerBridge"]

@@ -22,6 +22,7 @@ Statistics:
 from __future__ import annotations
 
 import mmap
+import json
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -113,6 +114,7 @@ class OTBMSectionIndex:
     stats: OTBMTraversalStats
     file_size: int
     elapsed_seconds: float
+    towns: list[dict[str, Any]] = field(default_factory=list)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -130,6 +132,7 @@ class OTBMSectionIndex:
             },
             "file_size": self.file_size,
             "elapsed_seconds": self.elapsed_seconds,
+            "towns": self.towns,
         }
 
 
@@ -443,6 +446,7 @@ class OTBMNodeReader:
             raise ValueError("MAP_DATA node not found")
         map_attrs = OTBMAttributeReader.parse_map_attributes(map_node.attrs)
         tile_areas: list[OTBMTileAreaIndex] = []
+        towns: list[dict[str, Any]] = []
         area_stack: list[OTBMTileAreaIndex] = []
 
         def on_node(node: OTBMNode, _context: dict[str, Any]) -> None:
@@ -456,6 +460,24 @@ class OTBMNodeReader:
                 area_stack[:] = [area]
             elif node.node_type in (0x05, 0x0E) and area_stack:
                 area_stack[-1].estimated_tile_count += 1
+            elif node.node_type == 0x0D and len(node.attrs) >= 4:
+                town_id = OTBMAttributeReader.u32(node.attrs, 0)
+                name, offset = OTBMAttributeReader.string(node.attrs, 4)
+                if offset + 5 <= len(node.attrs):
+                    x = OTBMAttributeReader.u16(node.attrs, offset)
+                    y = OTBMAttributeReader.u16(node.attrs, offset + 2)
+                    z = node.attrs[offset + 4]
+                    towns.append({
+                        "id": town_id,
+                        "town_id": town_id,
+                        "name": name,
+                        "temple_x": x,
+                        "temple_y": y,
+                        "temple_z": z,
+                        "x": x,
+                        "y": y,
+                        "z": z,
+                    })
 
         stats = self.traverse(on_node, max_nodes=max_nodes, max_bytes=max_bytes)
         if max_nodes is None and max_bytes is None:
@@ -469,6 +491,7 @@ class OTBMNodeReader:
             stats=stats,
             file_size=self.file_size,
             elapsed_seconds=time.perf_counter() - start,
+            towns=towns,
         )
 
     def extract_chunk(
@@ -839,10 +862,7 @@ class OTBMImporter:
         try:
             with path.open("rb") as fh:
                 identifier = fh.read(4).hex()
-            with OTBMNodeReader(path) as reader:
-                # The index drives lazy viewport loading and therefore must cover
-                # the complete file. A bounded prefix is not a valid map index.
-                index = reader.build_index()
+            index = self._load_or_build_file_index(path, identifier)
         except Exception as exc:  # noqa: BLE001 - report parse failure as import failure
             return {
                 "success": False,
@@ -851,6 +871,59 @@ class OTBMImporter:
                 "map_info": {},
             }
         return self._result_from_rme_index(index, str(path), identifier=identifier)
+
+    @staticmethod
+    def _index_cache_path(path: Path) -> Path:
+        return path.with_name(f"{path.name}.rme-index.json")
+
+    def _load_or_build_file_index(self, path: Path, identifier: str) -> OTBMSectionIndex:
+        """Reuse a validated full index when the source file is unchanged."""
+        cache_path = self._index_cache_path(path)
+        stat = path.stat()
+        fingerprint = {
+            "size": int(stat.st_size),
+            "mtime_ns": int(stat.st_mtime_ns),
+            "identifier": identifier,
+        }
+        try:
+            payload = json.loads(cache_path.read_text(encoding="utf-8"))
+            if payload.get("fingerprint") == fingerprint:
+                data = payload["index"]
+                stats_data = data["stats"]
+                stats = OTBMTraversalStats(
+                    nodes_visited=int(stats_data.get("nodes_visited", 0)),
+                    node_counts=dict(stats_data.get("node_counts", {})),
+                    tile_areas_detected=int(stats_data.get("tile_areas_detected", 0)),
+                    estimated_tiles=int(stats_data.get("estimated_tiles", 0)),
+                    floors_detected=set(stats_data.get("floors_detected", [])),
+                    truncated=bool(stats_data.get("truncated", False)),
+                    diagnostics=list(stats_data.get("diagnostics", [])),
+                )
+                return OTBMSectionIndex(
+                    metadata=dict(data["metadata"]),
+                    map_attributes=dict(data["map_attributes"]),
+                    tile_areas=[OTBMTileAreaIndex(**area) for area in data["tile_areas"]],
+                    stats=stats,
+                    file_size=int(data["file_size"]),
+                    elapsed_seconds=float(data.get("elapsed_seconds", 0.0)),
+                    towns=list(data.get("towns", [])),
+                )
+        except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError):
+            pass
+
+        with OTBMNodeReader(path) as reader:
+            # The index drives lazy viewport loading and therefore must cover
+            # the complete file. A bounded prefix is not a valid map index.
+            index = reader.build_index()
+        try:
+            cache_path.write_text(
+                json.dumps({"fingerprint": fingerprint, "index": index.to_dict()}, ensure_ascii=False),
+                encoding="utf-8",
+            )
+        except OSError:
+            # A read-only map directory must not make an otherwise valid map fail.
+            pass
+        return index
 
     def _import_rme_delimited(self, data: bytes, source: str) -> Dict[str, Any]:
         """Import the real RME/Canary delimiter-based OTBM container.
@@ -882,7 +955,9 @@ class OTBMImporter:
             }
 
         map_attributes = index.map_attributes
-        cities: list[dict[str, Any]] = []
+        # Town attributes are retained by the same full index traversal. This
+        # avoids a second complete pass over large RL maps.
+        cities = list(index.towns)
         waypoints: list[dict[str, Any]] = []
         sampled_tiles: list[dict[str, Any]] = []
         node_counts = index.stats.node_counts
@@ -966,6 +1041,38 @@ class OTBMImporter:
                 "diagnostics": index.stats.diagnostics,
             },
         }
+
+    @staticmethod
+    def _read_towns(source: str) -> list[dict[str, Any]]:
+        towns: list[dict[str, Any]] = []
+        try:
+            with OTBMNodeReader(source) as reader:
+                def visit(node: OTBMNode, _context: dict[str, Any]) -> None:
+                    if node.node_type != 0x0D or len(node.attrs) < 4:
+                        return
+                    town_id = OTBMAttributeReader.u32(node.attrs, 0)
+                    name, offset = OTBMAttributeReader.string(node.attrs, 4)
+                    if offset + 5 > len(node.attrs):
+                        return
+                    towns.append({
+                        "id": town_id,
+                        "town_id": town_id,
+                        "name": name,
+                        "temple_x": OTBMAttributeReader.u16(node.attrs, offset),
+                        "temple_y": OTBMAttributeReader.u16(node.attrs, offset + 2),
+                        "temple_z": node.attrs[offset + 4],
+                        # MetadataRecordDock uses x/y/z for map navigation.
+                        "x": OTBMAttributeReader.u16(node.attrs, offset),
+                        "y": OTBMAttributeReader.u16(node.attrs, offset + 2),
+                        "z": node.attrs[offset + 4],
+                    })
+
+                reader.traverse(visit, max_nodes=None, max_bytes=None)
+        except (OSError, ValueError, TypeError):
+            # The validated import result remains authoritative; malformed or
+            # inaccessible town attributes must not fabricate metadata.
+            return []
+        return towns
 
     @staticmethod
     def _is_rme_delimited_otbm(data: bytes) -> bool:
