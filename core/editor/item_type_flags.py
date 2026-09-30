@@ -143,13 +143,26 @@ class RMEItemTypeCatalog:
         }
 
 
+def _resolve_appearances(base: Path, explicit: Path | None = None) -> Path:
+    """Locate the authoritative appearances-*.dat without a fixed filename.
+
+    Delegates to the single owner
+    (``core.editor.appearances_location.resolve_appearances_dat``); the
+    legacy 15.24 path is kept as the last resort so the caller preserves
+    its fail-closed ``exists()`` behavior.
+    """
+    from core.editor.appearances_location import resolve_appearances_dat
+
+    return resolve_appearances_dat(base, explicit) or (
+        base / "assets" / "appearances-ee339aff5b3cb38289287ff25cec261d8d2790e6e146938d4dfd9f138b065980.dat"
+    )
+
+
 def _load_canary_protobuf_item_types(
     base: Path,
     appearances_path: Path | None = None,
 ) -> dict[int, RMEItemType]:
-    appearances = appearances_path or (
-        base / "assets" / "appearances-ee339aff5b3cb38289287ff25cec261d8d2790e6e146938d4dfd9f138b065980.dat"
-    )
+    appearances = _resolve_appearances(base, appearances_path)
     render_catalog_path = base / "APPEARANCE_RENDER_CATALOG.json"
     if not appearances.exists() or not render_catalog_path.exists():
         return {}

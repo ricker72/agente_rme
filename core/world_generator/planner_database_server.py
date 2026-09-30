@@ -48,6 +48,7 @@ class PlannerDatabaseApplication:
             shutil.copy2(bundled_knowledge, writable_knowledge)
         self.knowledge_path = writable_knowledge
         self.experience_path = self.root / "exports" / "planner_knowledge" / "RME_PLANNER_EXPERIENCE.sqlite3"
+        self._seed_experience_from_bundle()
         self.token_path = self.root / "exports" / "planner_knowledge" / ".local_server_token"
         self.ai_preferences_path = self.root / "exports" / "planner_knowledge" / "AI_PROVIDER_PREFERENCES.json"
         self.token_path.parent.mkdir(parents=True, exist_ok=True)
@@ -67,6 +68,28 @@ class PlannerDatabaseApplication:
         self._request_lock = threading.Lock()
         self._request_cache: dict[str, dict[str, Any]] = {}
         self._requests_inflight: dict[str, threading.Event] = {}
+
+    def _seed_experience_from_bundle(self) -> None:
+        """Restore the experience DB from the bundled zip on first use.
+
+        User builds ship RME_PLANNER_EXPERIENCE.sqlite3.zip (same folder as
+        the bundled knowledge DB) to save space. If the writable DB is
+        missing it is extracted here; any failure is silent and falls back
+        to the current behavior (ExperienceLearningLoop creates an empty
+        DB), so Planner startup can never break because of the seed.
+        """
+        try:
+            target = self.experience_path
+            if target.is_file():
+                return
+            seed = (self.resource_root / "exports" / "planner_knowledge"
+                    / "RME_PLANNER_EXPERIENCE.sqlite3.zip")
+            if not seed.is_file():
+                return
+            target.parent.mkdir(parents=True, exist_ok=True)
+            _extract_zip_member(seed, "RME_PLANNER_EXPERIENCE.sqlite3", target)
+        except Exception:
+            return
 
     def dispatch_idempotent(
         self, route: str, payload: dict[str, Any], request_id: str
@@ -535,6 +558,34 @@ def serve(root: str | Path, *, host: str = HOST, port: int = PORT) -> None:
     finally:
         server.server_close()
         application.close()
+
+
+_SQLITE_MAGIC = b"SQLite format 3\x00"
+
+
+def _extract_zip_member(zip_path: Path, member: str, target: Path) -> None:
+    """Extract one zip member as ``target`` (zip-slip guard + magic check).
+
+    Writes atomically via ``.part`` + ``os.replace`` so a crash never leaves
+    a half-written database behind. Raises on any anomaly (fail-closed for
+    the caller, which falls back to an empty database).
+    """
+    import zipfile
+
+    with zipfile.ZipFile(zip_path) as archive:
+        if member not in archive.namelist():
+            raise FileNotFoundError(f"seed member missing: {member}")
+        info = archive.getinfo(member)
+        if info.is_dir() or info.file_size <= len(_SQLITE_MAGIC):
+            raise ValueError("seed member is not a database")
+        with archive.open(member) as source:
+            header = source.read(len(_SQLITE_MAGIC))
+            rest = source.read()
+    if header != _SQLITE_MAGIC:
+        raise ValueError("seed member failed SQLite magic check")
+    tmp = target.with_name(target.name + ".part")
+    tmp.write_bytes(header + rest)
+    os.replace(tmp, target)
 
 
 def _resource_root() -> Path:

@@ -144,6 +144,60 @@ class GameplayP1System:
             exit_location.house_exits.add(house.house_id)
         self.map.modified.add(house.exit)
 
+    def create_house(
+        self, name: str, tiles: Iterable[Position]
+    ) -> HouseDefinition:
+        """Certified house creation (workspace apply_semantic_plan parity).
+
+        Gates (fail-closed, no invented IDs): non-empty name, non-empty
+        single-floor selection, no overlap with existing houses, and a
+        boundary entrance tile carrying ground (the core walkable proxy,
+        same rule as ``add_spawn``). The house ID is allocated by the core
+        as ``max(existing, 0) + 1`` — callers must never supply one.
+        ``add_house`` stays untouched for pre-validated definitions
+        (e.g. official sidecar records carrying their own IDs).
+        """
+        label = str(name).strip()
+        if not label:
+            raise ValueError("house plan requires a name")
+        coords = tuple(dict.fromkeys(tuple(position) for position in tiles))
+        if not coords:
+            raise ValueError("house plan requires at least one tile")
+        floors = {position[2] for position in coords}
+        if len(floors) != 1:
+            raise ValueError("a house selection must occupy exactly one floor")
+        occupied: set[Position] = set()
+        for house in self.houses.values():
+            occupied.update(tuple(position) for position in house.tiles)
+            occupied.add(tuple(house.exit))
+        for position in coords:
+            tile = self.map.get_tile(position)
+            if (tile is not None and tile.house_id is not None) or position in occupied:
+                raise ValueError(
+                    f"house selection overlaps an existing house at {position}"
+                )
+        min_x = min(position[0] for position in coords)
+        max_x = max(position[0] for position in coords)
+        min_y = min(position[1] for position in coords)
+        max_y = max(position[1] for position in coords)
+        entrance: Position | None = None
+        for position in coords:
+            x, y, _z = position
+            if x not in {min_x, max_x} and y not in {min_y, max_y}:
+                continue
+            tile = self.map.get_tile(position)
+            if tile is not None and tile.ground is not None:
+                entrance = position
+                break
+        if entrance is None:
+            raise ValueError("house selection has no entrance tile carrying ground")
+        house_id = max((int(house_id) for house_id in self.houses), default=0) + 1
+        house = HouseDefinition(
+            house_id=house_id, name=label, exit=entrance, tiles=coords
+        )
+        self.add_house(house)
+        return house
+
     def add_spawn(self, spawn: SpawnDefinition) -> None:
         tile = self.map.get_tile(spawn.position)
         if tile is None or tile.ground is None:

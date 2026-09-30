@@ -55,6 +55,14 @@ class AppearanceLoader:
                 if not path.exists():
                     raise FileNotFoundError(f"missing file: {path}")
                 return path
+        # Modern client packs (user clients, OTClient cache layouts) name
+        # the database appearances-<tag>.dat without an embedded hash and
+        # list only sprite bundles in the catalog. Accept the single
+        # appearances-*.dat beside the catalog; the content-hash check in
+        # load() only applies to hashed CDN names.
+        matches = sorted(self.catalog_path.parent.glob("appearances-*.dat"))
+        if len(matches) == 1:
+            return matches[0]
         raise ValueError(f"appearances entry not found in {self.catalog_path}")
 
     def _hash_from_name(self, name: str) -> str:

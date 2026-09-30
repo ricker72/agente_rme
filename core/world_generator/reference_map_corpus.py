@@ -632,9 +632,13 @@ class ReferenceMapCorpusAnalyzer:
         }
 
     def _load_automap_colors(self) -> dict[int, int]:
+        from core.editor.appearances_location import resolve_appearances_dat
+
         render_path = self.root / "APPEARANCE_RENDER_CATALOG.json"
         item_path = self.root / "APPEARANCE_ITEM_CATALOG.json"
-        appearances_path = self.root / "assets" / "appearances-ee339aff5b3cb38289287ff25cec261d8d2790e6e146938d4dfd9f138b065980.dat"
+        appearances_path = resolve_appearances_dat(self.root) or (
+            self.root / "assets" / "appearances-ee339aff5b3cb38289287ff25cec261d8d2790e6e146938d4dfd9f138b065980.dat"
+        )
         if not render_path.is_file() or not item_path.is_file() or not appearances_path.is_file():
             return {}
         render = json.loads(render_path.read_text(encoding="utf-8"))

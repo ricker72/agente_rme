@@ -82,6 +82,35 @@ class VisualQualityCertifier:
         full_map_pass = rendered.get("status") == "PASS" and checked > 0 and checked == rendered_tiles
         sprite_sources = tuple(self.root.glob("assets/appearances-*.dat"))
         catalog = self.root / "assets/catalog-content.json"
+        if not sprite_sources:
+            # Complete client layouts keep the payload in cache/ or deeper.
+            sprite_sources = tuple(self.root.glob("cache/appearances-*.dat"))
+            catalog = self.root / "cache/catalog-content.json"
+        if len(sprite_sources) != 1:
+            ranked: dict[str, Path] = {}
+            try:
+                for candidate in self.root.rglob("appearances-*.dat"):
+                    try:
+                        if candidate.is_file():
+                            ranked.setdefault(str(candidate.resolve()), candidate)
+                    except OSError:
+                        continue
+            except OSError:
+                pass
+
+            def rank(path: Path) -> tuple[int, int]:
+                parts = {part.lower() for part in path.parts}
+                priority = 0 if "assets" in parts else (1 if "cache" in parts else 2)
+                return (priority, len(path.parts))
+
+            ordered = sorted(ranked.values(), key=rank)
+            if len(ordered) == 1:
+                sprite_sources = (ordered[0],)
+                sibling = ordered[0].parent / "catalog-content.json"
+                try:
+                    catalog = sibling if sibling.is_file() else catalog
+                except OSError:
+                    pass
         official_pixels = full_map_pass and bool(sprite_sources) and catalog.is_file()
         draw_order = (
             stack_qa.get("status") == "PASS"

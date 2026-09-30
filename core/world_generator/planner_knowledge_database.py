@@ -818,9 +818,11 @@ class PlannerKnowledgeDatabase:
     @staticmethod
     def _sources(db: sqlite3.Connection, root: Path) -> None:
         from core.world_generator.world_town_scanner import resolve_world_path
+        from core.editor.appearances_location import resolve_appearances_dat
 
         candidates = [
-            root / "assets" / "appearances-ee339aff5b3cb38289287ff25cec261d8d2790e6e146938d4dfd9f138b065980.dat",
+            resolve_appearances_dat(root)
+            or root / "assets" / "appearances-ee339aff5b3cb38289287ff25cec261d8d2790e6e146938d4dfd9f138b065980.dat",
             root / "assets" / "catalog-content.json",
             root / "APPEARANCE_RENDER_CATALOG.json",
             root / "APPEARANCE_ITEM_CATALOG.json",
@@ -1160,9 +1162,13 @@ class PlannerKnowledgeDatabase:
 
     @staticmethod
     def _appearances(db: sqlite3.Connection, root: Path) -> None:
+        from core.editor.appearances_location import resolve_appearances_dat
+
         render = _read_json(root / "APPEARANCE_RENDER_CATALOG.json", {})
         items = _read_json(root / "APPEARANCE_ITEM_CATALOG.json", {})
-        appearances_path = root / "assets" / "appearances-ee339aff5b3cb38289287ff25cec261d8d2790e6e146938d4dfd9f138b065980.dat"
+        appearances_path = resolve_appearances_dat(root) or (
+            root / "assets" / "appearances-ee339aff5b3cb38289287ff25cec261d8d2790e6e146938d4dfd9f138b065980.dat"
+        )
         extractor = AppearanceDatFlagExtractor(appearances_path) if appearances_path.is_file() else None
         appearance_rows = []
         flag_rows = []

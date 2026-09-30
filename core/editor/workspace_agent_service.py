@@ -48,6 +48,50 @@ class WorkspaceAgentService:
             self.learning = ExperienceLearningLoop.for_root(self.data_root)
             self.database_server_mode = "DIRECT_FALLBACK"
 
+    def rebind_materials(
+        self,
+        material_root: str | Path | None,
+        asset_root: str | Path | None = None,
+    ) -> dict[str, str]:
+        """Point the service at a new client pack (hybrid profile switch).
+
+        Updates ``material_root``/``asset_root`` and rebinds the planner
+        bridge with the pack fingerprint derived from the single
+        appearances-*.dat under ``asset_root`` (assets//cache/ aware),
+        dropping versioned caches. Fail-closed: unresolvable packs keep
+        the previous roots and return them unchanged.
+        """
+        report: dict[str, str] = {"status": "kept"}
+        new_material = Path(material_root).expanduser().resolve() if material_root else None
+        new_asset = Path(asset_root).expanduser().resolve() if asset_root else None
+        appearances: Path | None = None
+        if new_asset is not None:
+            for scope in (new_asset, new_asset / "assets", new_asset / "cache"):
+                try:
+                    direct = sorted(scope.glob("appearances-*.dat"))
+                except OSError:
+                    continue
+                if len(direct) == 1:
+                    appearances = direct[0]
+                    new_asset = scope
+                    break
+        if new_material is not None:
+            self.material_root = new_material
+            report["status"] = "rebound"
+        if new_asset is not None:
+            self.asset_root = new_asset
+            report["status"] = "rebound"
+        try:
+            fingerprint = self.planner.rebind_pack(
+                self.material_root, appearances,
+            )
+        except AttributeError:
+            fingerprint = ""
+        report["material_root"] = str(self.material_root) if self.material_root else ""
+        report["asset_root"] = str(self.asset_root)
+        report["pack_fingerprint"] = fingerprint
+        return report
+
     def propose(self, objective: str) -> dict[str, Any]:
         objective = " ".join(str(objective).split())
         if not objective:

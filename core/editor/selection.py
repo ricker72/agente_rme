@@ -11,6 +11,47 @@ from core.editor.action_queue import ActionIdentifier, ActionQueue, BatchAction
 TileKey = tuple[int, int, int]
 
 
+def rect_tiles(x1: int, y1: int, x2: int, y2: int, z: int) -> list[TileKey]:
+    """Row-major rectangle tiles (workspace SelectionController parity)."""
+    min_x, max_x = sorted((int(x1), int(x2)))
+    min_y, max_y = sorted((int(y1), int(y2)))
+    floor = int(z)
+    return [
+        (x, y, floor) for y in range(min_y, max_y + 1) for x in range(min_x, max_x + 1)
+    ]
+
+
+def point_in_polygon(x: float, y: float, vertices: list[TileKey]) -> bool:
+    """Ray-casting containment (same rule as the desktop selector)."""
+    inside = False
+    j = len(vertices) - 1
+    for i, current in enumerate(vertices):
+        previous = vertices[j]
+        if (current[1] > y) != (previous[1] > y) and x < (
+            previous[0] - current[0]
+        ) * (y - current[1]) / (previous[1] - current[1]) + current[0]:
+            inside = not inside
+        j = i
+    return inside
+
+
+def polygon_tiles(vertices: Iterable[TileKey], z: int) -> list[TileKey]:
+    """Tiles whose centers lie inside a single-floor polygon."""
+    points = [(int(x), int(y), int(z)) for x, y, _floor in vertices]
+    if len(points) < 3:
+        return []
+    min_x = min(point[0] for point in points)
+    max_x = max(point[0] for point in points)
+    min_y = min(point[1] for point in points)
+    max_y = max(point[1] for point in points)
+    return [
+        (x, y, int(z))
+        for y in range(min_y, max_y + 1)
+        for x in range(min_x, max_x + 1)
+        if point_in_polygon(x + 0.5, y + 0.5, points)
+    ]
+
+
 class SelectionSessionMode(IntFlag):
     EXTERNAL = 0
     INTERNAL = 1
@@ -75,6 +116,34 @@ class RMESelectionManager:
         else:
             self.set_positions(set(), label="Unselect tiles")
 
+    def select_rect(
+        self, x1: int, y1: int, x2: int, y2: int, z: int, label: str = "Select tiles"
+    ) -> BatchAction | None:
+        """Replace the selection with a rectangle (drag parity)."""
+        return self.set_positions(rect_tiles(x1, y1, x2, y2, z), label=label)
+
+    def extend_rect(
+        self, x1: int, y1: int, x2: int, y2: int, z: int, label: str = "Extend selection"
+    ) -> BatchAction | None:
+        """Shift-style union of a rectangle into the selection."""
+        return self.set_positions(
+            set(self._positions) | set(rect_tiles(x1, y1, x2, y2, z)), label=label
+        )
+
+    def subtract_rect(
+        self, x1: int, y1: int, x2: int, y2: int, z: int, label: str = "Subtract selection"
+    ) -> BatchAction | None:
+        """Ctrl-style removal of a rectangle from the selection."""
+        return self.set_positions(
+            set(self._positions) - set(rect_tiles(x1, y1, x2, y2, z)), label=label
+        )
+
+    def select_polygon(
+        self, vertices: Iterable[TileKey], z: int, label: str = "Select polygon"
+    ) -> BatchAction | None:
+        """Replace the selection with polygon-contained tiles."""
+        return self.set_positions(polygon_tiles(vertices, z), label=label)
+
     def commit(self, label: str = "Select tiles") -> BatchAction | None:
         self._require_session()
         assert self._session_before is not None and self._session_working is not None
@@ -138,4 +207,10 @@ class RMESelectionManager:
             raise RuntimeError("selection operation requires an active session")
 
 
-__all__ = ["RMESelectionManager", "SelectionSessionMode"]
+__all__ = [
+    "RMESelectionManager",
+    "SelectionSessionMode",
+    "polygon_tiles",
+    "point_in_polygon",
+    "rect_tiles",
+]

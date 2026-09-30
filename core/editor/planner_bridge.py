@@ -41,9 +41,15 @@ class WorkspacePlannerBridge:
         self.visual_memory = PlannerVisualMemoryCache(self.memory_path)
         self.model_orchestrator = ModelProviderOrchestrator(self.root)
         self.query_cache_limit = max(1, int(query_cache_limit))
-        self._query_cache: OrderedDict[tuple[str, int, int], tuple[dict[str, Any], ...]] = OrderedDict()
+        self._query_cache: OrderedDict[tuple[str, int, int, str], tuple[dict[str, Any], ...]] = OrderedDict()
         self._memory_cache: dict[str, Any] | None = None
         self._memory_mtime_ns = -1
+        # Active client pack this bridge serves (hybrid parity with the
+        # desktop Workspace, which rebinds on every asset-profile switch).
+        # The fingerprint joins every cache key so rows resolved for one
+        # appearances-*.dat can never leak into another pack's proposals.
+        self.pack_fingerprint = ""
+        self.material_root: Path | None = None
         self.cache_hits = 0
         self.cache_misses = 0
         self.last_error = ""
@@ -59,12 +65,47 @@ class WorkspacePlannerBridge:
         self._memory_mtime_ns = mtime
         return copy.deepcopy(payload)
 
+    @staticmethod
+    def fingerprint_appearances(appearances_path: str | Path | None) -> str:
+        """Cheap pack identity (name + mtime + size, no full-file hash)."""
+        if appearances_path is None:
+            return ""
+        try:
+            candidate = Path(appearances_path).expanduser()
+            stat = candidate.stat()
+        except OSError:
+            return ""
+        return f"{candidate.name}:{stat.st_mtime_ns}:{stat.st_size}"
+
+    def rebind_pack(
+        self,
+        material_root: str | Path | None = None,
+        appearances_path: str | Path | None = None,
+        *,
+        fingerprint: str = "",
+    ) -> str:
+        """Point the bridge at a new client pack and drop versioned caches.
+
+        Returns the active fingerprint. Direct ``_query_cache.clear()``
+        calls keep working; this method is the version-aware entry point
+        the desktop Workspace prefers on profile switch.
+        """
+        if material_root is not None:
+            try:
+                self.material_root = Path(material_root).expanduser().resolve()
+            except OSError:
+                pass
+        self.pack_fingerprint = fingerprint or self.fingerprint_appearances(appearances_path)
+        self._query_cache.clear()
+        self._memory_cache = None
+        return self.pack_fingerprint
+
     def search_materials(self, query: str, limit: int = 50) -> list[dict[str, Any]]:
         normalized = " ".join(str(query).lower().split())
         if not normalized or not self.database_path.is_file():
             return []
         mtime = self.database_path.stat().st_mtime_ns
-        key = (normalized, max(1, min(500, int(limit))), mtime)
+        key = (normalized, max(1, min(500, int(limit))), mtime, self.pack_fingerprint)
         cached = self._query_cache.pop(key, None)
         if cached is not None:
             self.cache_hits += 1
@@ -299,6 +340,8 @@ class WorkspacePlannerBridge:
             "reference_corpus_available": self.database_path.is_file(),
             "cache_hits": self.cache_hits,
             "cache_misses": self.cache_misses,
+            "pack_fingerprint": self.pack_fingerprint,
+            "material_root": str(self.material_root) if self.material_root else "",
             "last_error": self.last_error,
         }
 
