@@ -25,9 +25,33 @@ the Workspace startup gate; a metadata-only folder must fail validation.
   `RMEBrushEngine` is constructed; falling through to an empty catalog is
   forbidden.
 
-- GroundBrush replaces the ground and preserves unrelated stack items.
+- GroundBrush replaces the ground and preserves unrelated stack items. A member with `chance="0"` stays in the brush family for ownership and borders but is never painted: RME accumulates `chance` into a running ceiling and draws with `random(1, total_chance)` (`ground_brush.cpp:167,186,190,549-556`), and Randomize Selection reuses that same draw path (`editor.cpp:870-892`). This keeps the chance=0 sea turtle pieces out of strokes.
 - WallBrush resolves alignment before selecting a positive-chance member and reorients affected neighbors in the same action.
-- DoodadBrush selects one weighted alternative and preserves composite offsets and stack order.
+- DoodadBrush selects one weighted alternative, then either one composite block
+  (emitting every tile with its `(x,y,z)` offset and stack order) or one single
+  item. Candidates on blocking or duplicate tiles are skipped unless
+  `on_blocking`/`on_duplicate` or the momentary Alt override allows them;
+  blocking is resolved from the certified `unpassable` ItemType flag.
+- DoodadBrush `thickness` is an object buffer count with a floor of one, not a
+  per-tile probability (`gui.cpp:1752-1753,1851-1875`; parse at
+  `doodad_brush.cpp:208-227`). A material-declared ratio such as turtle's
+  `1/500` (`doodads.xml:7857-7867`) therefore follows the counting path and
+  emits the whole composite (`doodad_brush_engine.py:356-362`), instead of
+  being filtered by `DensityRule.allows` before the composite roll.
+- RAW palette covers every raw definition visible for the active client pack
+  plus ids read from the active map, mirroring
+  `materials.cpp::populateRawBrushes`. Select RAW on a tile reveals that id
+  even when its source tileset is not `raw:*`, matching `map_display.cpp::OnSelectRAWBrush`.
+  Because catalog pages are lazy (`rme_palette_dock.py:280-289`), the reveal
+  first materializes RAW Palette (`rme_palette_dock.py:348-360`), the Workspace
+  equivalent of RME's `SelectPage(TILESET_RAW)` (`palette_window.cpp:371-374,412-415`).
+- Hashed `appearances-*.dat` packs and list-form `catalog-content.json` are
+  read as shipped. The live 15.33.4b397e pack (`fedd9126…`: 43 518 objects,
+  5 084 sprite sheets) is fingerprinted in `resources/asset_versions.json`.
+  For a newer uncurated hash, `asset_versions.py:66` accepts the version
+  published by the client in `package.json` only when its catalog names that
+  exact `.dat` (`asset_versions.py:551-555`); Preferences then shows a real
+  version instead of "unidentified"/undefined and selects `data-15.33`.
 - AutoBorder uses the complete eight-neighbor mask and can emit several border pieces per tile.
 - GroundBrush outer-border detection includes an optional border, matching
   `ground_brush.h::hasOuterBorder()`; this is required for official
