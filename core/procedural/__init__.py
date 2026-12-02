@@ -12,6 +12,8 @@ Modules:
     river_generator    — flowing rivers with banks
     continent_generator — top-level orchestrator (plan -> world)
     world_synthesizer  — final assembly + validation + merging
+    biome_combinations — material-catalog-backed biome tile/nature/decoration
+    layered_generator  — bounded, role-assigned procedural layers
 
 Usage:
     from core.architect import AIArchitect
@@ -41,6 +43,17 @@ from .biome_generator import (
     BIOME_PALETTES,
     BIOME_TAG_BY_THEME,
     biome_generator_lua,
+)
+
+# -----------------------------------------------------------------------------
+# Biome combinations (material-catalog backed)
+# -----------------------------------------------------------------------------
+from .biome_combinations import (
+    BiomeCombinationPlanner,
+    BiomeRecipe,
+    BiomeTilePlan,
+    BiomeCombinationResult,
+    DEFAULT_BIOMES,
 )
 
 # -----------------------------------------------------------------------------
@@ -118,6 +131,19 @@ from .world_synthesizer import (
     attach_blueprint_registry,
 )
 
+# -----------------------------------------------------------------------------
+# Layered generator (bounded, role-assigned layers)
+# -----------------------------------------------------------------------------
+from .layered_generator import (
+    LayeredProceduralGenerator,
+    ProceduralLayer,
+    ProceduralParams,
+    LayerPlan,
+    ProceduralGenerationResult,
+    DEFAULT_LAYER_ORDER,
+    LAYER_MODEL_ROLE,
+)
+
 __all__ = [
     # Biome
     "BiomeGenerator",
@@ -131,6 +157,20 @@ __all__ = [
     "BIOME_PALETTES",
     "BIOME_TAG_BY_THEME",
     "biome_generator_lua",
+    # Biome combinations
+    "BiomeCombinationPlanner",
+    "BiomeRecipe",
+    "BiomeTilePlan",
+    "BiomeCombinationResult",
+    "DEFAULT_BIOMES",
+    # Layered generator
+    "LayeredProceduralGenerator",
+    "ProceduralLayer",
+    "ProceduralParams",
+    "LayerPlan",
+    "ProceduralGenerationResult",
+    "DEFAULT_LAYER_ORDER",
+    "LAYER_MODEL_ROLE",
     # Terrain
     "TerrainGenerator",
     "TerrainFeature",
