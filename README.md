@@ -4,44 +4,44 @@
 
 # 🧠 RME Agente AI Alpha
 
-**Plataforma de planificación, generación y edición asistida de mapas OpenTibia**
+**AI-assisted planning, generation and editing platform for OpenTibia maps**
 
-[![Estado](https://img.shields.io/badge/estado-alpha-FF6B6B?style=for-the-badge)](#-estado-del-proyecto)
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](#-lenguajes-y-tecnologías)
-[![Tibia](https://img.shields.io/badge/tibia-13.20_→_15.33-FFD700?style=for-the-badge)](#-novedades)
-[![MCP](https://img.shields.io/badge/MCP-ready-9C27B0?style=for-the-badge)](#-mcp--cli-núcleo-certificado)
-[![Secret guard](https://img.shields.io/badge/secret_guard-PASS-00C853?style=for-the-badge)](#-contribuciones)
-[![OTBM](https://img.shields.io/badge/formato-OTBM-C96F26?style=for-the-badge)](#-compatibilidad)
+[![Status](https://img.shields.io/badge/status-alpha-FF6B6B?style=for-the-badge)](#-project-status)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](#-languages--technologies)
+[![Tibia](https://img.shields.io/badge/tibia-13.20_→_15.33-FFD700?style=for-the-badge)](#-whats-new)
+[![MCP](https://img.shields.io/badge/MCP-ready-9C27B0?style=for-the-badge)](#-mcp--cli-certified-core)
+[![Secret guard](https://img.shields.io/badge/secret_guard-PASS-00C853?style=for-the-badge)](#-contributions)
+[![OTBM](https://img.shields.io/badge/format-OTBM-C96F26?style=for-the-badge)](#-compatibility)
 
-[Desarrollador](https://github.com/ricker72) · [Portafolio y noticias](https://ricker72.github.io/) · [App de escritorio](https://github.com/ricker72/RME-Alpha-AI/releases)
+[Developer](https://github.com/ricker72) · [Portfolio & news](https://ricker72.github.io/) · [Desktop app](https://github.com/ricker72/RME-Alpha-AI/releases)
 
 </div>
 
-## Qué es RME Agente AI
+## What is RME Agente AI
 
-RME Agente AI es un proyecto orientado a crear el sucesor asistido por inteligencia artificial de los flujos de trabajo de Remere's Map Editor. Su objetivo no es producir dibujos aproximados ni colocar IDs inventados: busca construir mapas OpenTibia originales mediante materiales oficiales, reglas reales de brushes, edición transaccional y validación OTBM.
+RME Agente AI is a project aimed at creating the AI-assisted successor to Remere's Map Editor workflows. Its goal is **not** to produce approximate drawings or invent IDs: it builds original OpenTibia maps using official materials, real brush rules, transactional editing and OTBM validation.
 
-El proyecto está formado por dos partes que trabajan en conjunto:
+The project consists of two parts that work together:
 
-- **Agente RME** (este repositorio): núcleo de planificación, conocimiento, materiales, brushes, OTBM, render, decoder y control de calidad.
-- **RME Workspace / RME Alpha AI** ([releases](https://github.com/ricker72/RME-Alpha-AI/releases)): aplicación de escritorio que funciona como editor visual y como interfaz del agente, con viewport, paletas, historial, metadatos y propuestas de IA revisables.
+- **Agente RME** (this repository): planning, knowledge, materials, brushes, OTBM, render, decoder and quality-control core.
+- **RME Workspace / RME Alpha AI** ([releases](https://github.com/ricker72/RME-Alpha-AI/releases)): desktop application that acts as the visual editor and agent interface, with viewport, palettes, history, metadata and reviewable AI proposals.
 
-El proyecto se encuentra en fase **Alpha**. La compatibilidad, el renderizado y las herramientas de edición continúan evolucionando y se verifican contra Canary's Map Editor y sus fuentes.
+The project is in **Alpha**. Compatibility, rendering and editing tools continue to evolve and are verified against Canary's Map Editor and its sources.
 
-## ✨ Novedades
+## ✨ What's new
 
 <details open>
-<summary><b>🖥️ Soporte híbrido de cliente (cualquier <code>appearances-*.dat</code>)</b></summary>
+<summary><b>🖥️ Hybrid client support (any <code>appearances-*.dat</code>)</b></summary>
 
-- Se acepta la **carpeta completa del cliente** (`client.exe` + `cache/` o `assets/`); el payload se resuelve dentro de `assets/`, `cache/` o subcarpetas.
-- Paletas y brushes **filtrados por el cliente real**: un brush solo se muestra si al menos uno de sus IDs existe en el `appearances-*.dat` activo; los tilesets vacíos se ocultan.
-- 🚫 **Cero IDs inventados**: sin pack configurado, best-effort completo.
-- Módulo único de resolución en el core: `core/editor/appearances_location.py` (antes había rutas con el nombre del `.dat` de 15.24 fijo en el código).
+- Accepts the **full client folder** (`client.exe` + `cache/` or `assets/`); the payload is resolved inside `assets/`, `cache/` or subfolders.
+- Palettes and brushes are **filtered by the real client**: a brush is shown only if at least one of its IDs exists in the active `appearances-*.dat`; empty tilesets are hidden.
+- 🚫 **Zero invented IDs**: without a configured pack, best-effort mode is used.
+- Single resolution module in the core: `core/editor/appearances_location.py` (previously paths hard-coded the 15.24 `.dat` name).
 
 </details>
 
 <details open>
-<summary><b>🌐 10 versiones dudantas soportadas (13.20 → 15.25)</b></summary>
+<summary><b>🌐 10 dudantas versions supported (13.20 → 15.25)</b></summary>
 
 | Tag | Tag | Tag |
 |:---:|:---:|:---:|
@@ -50,269 +50,269 @@ El proyecto se encuentra en fase **Alpha**. La compatibilidad, el renderizado y 
 | `13.40.93b0a1` | `13.32.14520` | `13.21.13839` |
 | `13.20.13560` | — | — |
 
-> Fuente: [dudantas/tibia-client releases](https://github.com/dudantas/tibia-client/releases).
-> Solo mapeo tag→fallback (base 15.24 + filtro híbrido): **sin hashes ni items inventados**; la versión autoritativa sigue siendo el fingerprint del `.dat` propio.
+> Source: [dudantas/tibia-client releases](https://github.com/dudantas/tibia-client/releases).  
+> Only tag→fallback mapping (base 15.24 + hybrid filter): **no invented hashes or items**; the authoritative version remains the fingerprint of the pack's own `.dat`.
 
 </details>
 
 <details>
-<summary><b>🤖 Planner e IAs 100% híbridos + casas construidas por IA</b></summary>
+<summary><b>🤖 100% hybrid Planner & AIs + AI-built houses</b></summary>
 
-- El planner, AI Studio y el materializador semántico resuelven contra la **vista híbrida** del pack activo (`BrushDatabase.version_brush_definitions()`); el bridge del planner versiona su caché por fingerprint del pack (`rebind_pack`) y el servicio agente expone `rebind_materials()`.
-- Nueva capa `houses` en `apply_semantic_plan`: la IA manda `layers: ["houses"]` + `house: {name, rent?}` y **el core genera el ID** (los IDs de la IA se rechazan: `DIRECT-HOUSE-ID`), con validación de solape, un solo piso, entrada transitable, auditoría y rollback total. En el core: `GameplayP1System.create_house()` con los mismos gates.
-- 🐉 **Respawns en áreas**: el core decide los monstruos desde el catálogo oficial (`suggest_monster_spawns`) con validación de accesibilidad antes de aplicar.
-
-</details>
-
-<details>
-<summary><b>🔓 Decoder híbrido + MCP/CLI en el núcleo</b></summary>
-
-- `core/opentibia/assets/client_pack_decoder.py`: inventario y decodificación de **cualquier** pack cliente (fail-closed `BLOCKED` si hay cero o varios `.dat`); `AppearanceLoader` acepta nombres modernos sin hash.
-- `core/mcp/`: contratos de las 14 tools semánticas + guard multi-cliente (`RME-AI-PROPOSAL-OWNED`). El transporte STDIO/IPC sigue en el desktop, que es quien tiene los documentos vivos.
-- `core/cli/batch_spec.py`: validación de specs y generación de `.bat` seguros con los mismos límites del desktop.
-- Selección geométrica en el core (`select_rect`, `extend_rect`, `subtract_rect`, `select_polygon`) con paridad exacta del selector del workspace.
+- The planner, AI Studio and semantic materializer resolve against the **hybrid view** of the active pack (`BrushDatabase.version_brush_definitions()`); the planner bridge versions its cache by pack fingerprint (`rebind_pack`) and the agent service exposes `rebind_materials()`.
+- New `houses` layer in `apply_semantic_plan`: the AI sends `layers: ["houses"]` + `house: {name, rent?}` and **the core generates the ID** (AI-supplied IDs are rejected: `DIRECT-HOUSE-ID`), with overlap validation, single floor, walkable entrance, audit and full rollback. In the core: `GameplayP1System.create_house()` with the same gates.
+- 🐉 **Area respawns**: the core chooses monsters from the official catalogue (`suggest_monster_spawns`) with accessibility validation before applying.
 
 </details>
 
 <details>
-<summary><b>🏷️ Versionado y updater automático</b></summary>
+<summary><b>🔓 Hybrid decoder + MCP/CLI in the core</b></summary>
+
+- `core/opentibia/assets/client_pack_decoder.py`: inventory and decoding of **any** client pack (fail-closed `BLOCKED` if zero or multiple `.dat`); `AppearanceLoader` accepts modern names without hash.
+- `core/mcp/`: contracts for the 14 semantic tools + multi-client guard (`RME-AI-PROPOSAL-OWNED`). STDIO/IPC transport remains in the desktop, which owns the live documents.
+- `core/cli/batch_spec.py`: spec validation and safe `.bat` generation with the same limits as the desktop.
+- Geometric selection in the core (`select_rect`, `extend_rect`, `subtract_rect`, `select_polygon`) with exact parity to the workspace selector.
+
+</details>
+
+<details>
+<summary><b>🏷️ Versioning and automatic updater</b></summary>
 
 ```
 v1.0.0-alpha.2 → v1.0.1-alpha → v1.0.2-alpha → …
 ```
 
-- `scripts/bump_version.py <tag> --rev <N> --summary "…"` sincroniza `CURRENT_RELEASE` y sella las notas; `build_release.py --deploy-user` compila y refresca usuarios en la misma corrida.
-- El updater compara contra el tag publicado, descarga el `.zip` + `.sha256` del Release y actualiza solo vía `RMEUpdater.exe`.
+- `scripts/bump_version.py <tag> --rev <N> --summary "…"` syncs `CURRENT_RELEASE` and seals the notes; `build_release.py --deploy-user` builds and refreshes users in the same run.
+- The updater compares against the published tag, downloads the `.zip` + `.sha256` from the Release and updates only via `RMEUpdater.exe`.
 
 </details>
 
-## Objetivo principal
+## Main goal
 
-Permitir que una persona describa una ciudad, hunt, isla, cueva o región jugable y que el sistema pueda:
+Allow a person to describe a city, hunt, island, cave or playable region and have the system:
 
-1. Interpretar la intención sin convertir texto directamente en IDs.
-2. Diseñar una geometría nueva y jugable mediante el Planner semántico.
-3. Seleccionar materiales, grounds, borders, walls y doodads oficiales del pack activo.
-4. Materializar el diseño con brushes compatibles con la gramática de RME.
-5. Mostrar la construcción en un viewport editable con sprites reales.
-6. Detectar defectos visuales, repeticiones y problemas de jugabilidad.
-7. Aplicar reparaciones mediante transacciones con undo y rollback.
-8. Exportar un OTBM compacto y validado para abrirlo en Canary/RME.
+1. Interpret the intent without converting text directly into IDs.
+2. Design new, playable geometry through the semantic Planner.
+3. Select official materials, grounds, borders, walls and doodads from the active pack.
+4. Materialize the design with brushes compatible with RME grammar.
+5. Show the construction in an editable viewport with real sprites.
+6. Detect visual defects, repetitions and gameplay issues.
+7. Apply repairs via transactions with undo and rollback.
+8. Export a compact, validated OTBM that opens in Canary/RME.
 
-## Arquitectura actual
+## Current architecture
 
 ```text
-Prompt o edición humana
+Prompt or human editing
         |
         v
-Mapper Planner + Scene Graph semántico (vista híbrida del pack)
+Mapper Planner + semantic Scene Graph (hybrid pack view)
         |
         v
-Contextual Material Resolver + bridge con fingerprint por pack
+Contextual Material Resolver + bridge with pack fingerprint
         |
         v
 Ground / Border / Wall / Doodad / House Brush Engines
         |
         v
-Editable Map + transacciones atómicas (+ GameplayP1: casas, spawns, zonas)
+Editable Map + atomic transactions (+ GameplayP1: houses, spawns, zones)
         |
         v
 OTBM lossless + roundtrip validator
         |
         v
-Render sprite-backed + Visual QA + Gameplay QA
+Sprite-backed render + Visual QA + Gameplay QA
         |
         v
-Revisión humana y exportación
+Human review and export
 ```
 
-Accesos certificados al núcleo: `WorkspaceAgentService` (`rebind_materials`), `WorkspacePlannerBridge` (`rebind_pack`), `client_pack_decoder`, MCP contracts y CLI kernel. La UI nunca muta tiles directamente.
+Certified core access points: `WorkspaceAgentService` (`rebind_materials`), `WorkspacePlannerBridge` (`rebind_pack`), `client_pack_decoder`, MCP contracts and CLI kernel. The UI never mutates tiles directly.
 
-### Núcleo certificado
+### Certified core
 
-- Lectura, mutación copy-on-write y serialización OTBM.
-- Preservación de payloads OTBM desconocidos durante la edición.
-- Catálogo de materiales compilado desde definiciones oficiales.
-- Resolución contextual de GroundBrush, WallBrush y DoodadBrush contra el pack híbrido activo.
-- Creación certificada de casas (`create_house`: nombre, un piso, sin solape, entrada con ground, ID del core).
-- Decoder híbrido de packs cliente completos con evidencia de flags.
-- AutoBorder basado en máscara completa de ocho vecinos.
-- ItemType flags y stacks validados antes de exportar.
-- Renderizado independiente de la UI mediante `rme_rendering`.
-- QA visual para sprites ausentes, tiles negros, stacks y draw order.
+- OTBM reading, copy-on-write mutation and serialization
+- Preservation of unknown OTBM payloads during editing
+- Material catalogue compiled from official definitions
+- Contextual resolution of GroundBrush, WallBrush and DoodadBrush against the active hybrid pack
+- Certified house creation (`create_house`: name, single floor, no overlap, ground entrance, core-generated ID)
+- Hybrid decoder for full client packs with flag evidence
+- AutoBorder based on full eight-neighbour mask
+- ItemType flags and stacks validated before export
+- UI-independent rendering via `rme_rendering`
+- Visual QA for missing sprites, black tiles, stacks and draw order
 
-### Planner y aprendizaje controlado
+### Planner and controlled learning
 
-- Planner jerárquico para regiones, rutas, estructuras y gameplay.
-- Scene Graph y máscaras semánticas por capas.
-- Análisis abstracto de mapas de referencia sin copiar coordenadas.
-- Base de conocimiento SQLite con procedencia verificable.
-- Ecological Distribution Planner para distribuir familias naturales.
-- Density Budget para limitar saturación y mantener zonas transitables.
-- Repetition Critic para detectar dominancia, patrones repetidos y mala separación.
-- Similarity Guard para proteger la originalidad de la geometría generada.
-- Ciclo de propuesta, inspección, reparación y aprobación humana.
+- Hierarchical planner for regions, routes, structures and gameplay
+- Scene Graph and per-layer semantic masks
+- Abstract analysis of reference maps without copying coordinates
+- SQLite knowledge base with verifiable provenance
+- Ecological Distribution Planner for natural family distribution
+- Density Budget to limit saturation and keep walkable zones
+- Repetition Critic to detect dominance, repeated patterns and poor separation
+- Similarity Guard to protect originality of generated geometry
+- Proposal → inspection → repair → human approval cycle
 
 ### RME Workspace
 
-- Ciclo de vida de documentos y mapas editables.
-- Viewport con sprites oficiales, pisos, zoom y navegación.
-- Paletas de terreno, doodads, items, casas, criaturas y RAW (filtradas por pack híbrido).
-- Selección, copy/paste, fill, replace, undo y redo transaccionales.
-- Edición de towns, houses, zones, waypoints, spawns, NPCs y propiedades.
-- Panel AI Studio para generar propuestas y revisar diferencias antes de aplicar cambios.
-- Servidor MCP (14 tools semánticas), CLI/batch seguro e historial de acciones.
+- Document and editable-map lifecycle
+- Viewport with official sprites, floors, zoom and navigation
+- Terrain, doodad, item, house, creature and RAW palettes (filtered by hybrid pack)
+- Selection, copy/paste, fill, replace, transactional undo/redo
+- Editing of towns, houses, zones, waypoints, spawns, NPCs and properties
+- AI Studio panel to generate proposals and review diffs before applying changes
+- MCP server (14 semantic tools), safe CLI/batch and action history
 
-## Fuentes de verdad
+## Sources of truth
 
-RME Agente AI no permite que un modelo invente materiales o IDs. La autoridad técnica se consulta en este orden:
+RME Agente AI does not allow a model to invent materials or IDs. Technical authority is consulted in this order:
 
-1. Sources y materiales de Canary/RME.
-2. `appearances-*.dat` y `catalog-content.json` del cliente compatible (cualquier versión).
-3. OTB, ItemType flags y estructura OTBM.
-4. Métricas abstractas de `world.otbm` y mapas de referencia autorizados.
-5. Reglas del Planner con procedencia almacenada.
-6. Sugerencias de modelos locales o cloud.
+1. Canary/RME sources and materials
+2. `appearances-*.dat` and `catalog-content.json` of the compatible client (any version)
+3. OTB, ItemType flags and OTBM structure
+4. Abstract metrics from `world.otbm` and authorized reference maps
+5. Planner rules with stored provenance
+6. Suggestions from local or cloud models
 
-La salida de una IA es intención semántica. Solo el Material Resolver y los Brush Engines certificados pueden escoger items concretos.
+AI output is semantic intent. Only the Material Resolver and certified Brush Engines may choose concrete items.
 
-## Lenguajes y tecnologías
+## Languages & technologies
 
-| Área | Tecnologías |
+| Area | Technologies |
 |---|---|
-| Núcleo y Planner | Python 3.10+ |
-| Aplicación de escritorio | Python, PySide6 / Qt 6 |
-| Persistencia | SQLite, SQL, JSON |
-| Materiales OpenTibia | XML, OTB, DAT y catálogos JSON |
-| Mapas y gameplay | OTBM, XML y Lua |
-| Render | Sprites oficiales, Pillow y servicios `rme_rendering` |
-| Contratos MCP/CLI | JSON-RPC STDIO, specs JSON validadas, `.bat` generados |
-| Herramientas web locales | HTML, CSS y JavaScript |
-| Automatización | PowerShell y shell scripts |
-| Fuentes de referencia | C++ de Canary/RME y reglas auditadas de SharpMapTracker en C# |
+| Core & Planner | Python 3.10+ |
+| Desktop application | Python, PySide6 / Qt 6 |
+| Persistence | SQLite, SQL, JSON |
+| OpenTibia materials | XML, OTB, DAT and JSON catalogues |
+| Maps & gameplay | OTBM, XML and Lua |
+| Render | Official sprites, Pillow and `rme_rendering` services |
+| MCP/CLI contracts | JSON-RPC STDIO, validated JSON specs, generated `.bat` |
+| Local web tools | HTML, CSS and JavaScript |
+| Automation | PowerShell and shell scripts |
+| Reference sources | Canary/RME C++ and audited SharpMapTracker rules in C# |
 
-## 🤖 Modelos de IA y uso responsable
+## 🤖 AI models and responsible use
 
-El servidor local puede orquestar proveedores configurados por el usuario:
+The local server can orchestrate user-configured providers:
 
-- Ollama local o cloud.
-- OpenRouter.
-- PaxSenix.
-- Modo de consenso entre varios modelos cuando el equipo y la configuración lo permiten.
+- Ollama (local or cloud)
+- OpenRouter
+- PaxSenix
+- Multi-model consensus mode when hardware and configuration allow
 
 > [!IMPORTANT]
-> **La IA asiste, no sustituye.** Toda propuesta de la IA requiere revisión y aprobación humana antes de tocar el mapa. Ningún modelo puede escribir directamente un ID al mapa ni saltarse los validadores.
+> **AI assists, it does not replace.** Every AI proposal requires human review and approval before touching the map. No model can write an ID directly to the map or bypass validators.
 >
-> **Este proyecto no es ni incluye un bot.** No automatiza el juego, no interactúa con clientes oficiales en línea y no elude medidas técnicas de ningún servicio. Es una herramienta de edición de mapas offline para el ecosistema OpenTibia.
+> **This project is not and does not include a bot.** It does not automate the game, does not interact with online official clients and does not circumvent technical measures of any service. It is an offline map-editing tool for the OpenTibia ecosystem.
 >
-> Las credenciales no se incluyen en el repositorio. Se obtienen mediante variables de entorno o un almacén seguro del sistema operativo.
+> Credentials are not included in the repository. They are obtained via environment variables or a secure OS secret store.
 
-## Compatibilidad
+## Compatibility
 
-El desarrollo está dirigido a flujos OpenTibia compatibles con:
+Development targets OpenTibia flows compatible with:
 
-- OTBM y mapas editables en Canary/RME.
-- Materiales y brushes de Canary's Map Editor v4.
-- Packs cliente 13.20 → 15.33 mediante soporte híbrido (packs dudantas incluidos).
-- Assets oficiales proporcionados localmente por el usuario.
-- Servidores OpenTibia que consuman mapas, spawns, NPCs y scripts compatibles.
+- OTBM and maps editable in Canary/RME
+- Materials and brushes from Canary's Map Editor v4
+- Client packs 13.20 → 15.33 via hybrid support (dudantas packs included)
+- Official assets provided locally by the user
+- OpenTibia servers that consume compatible maps, spawns, NPCs and scripts
 
-Los assets del cliente, mapas de referencia, bases compiladas y builds no se distribuyen dentro del repositorio cuando exceden las políticas de GitHub o sus respectivas licencias.
+Client assets, reference maps, compiled bases and builds are not distributed inside the repository when they exceed GitHub policies or their respective licences.
 
-## Ejecución para desarrollo
+## Running for development
 
-Clona el repositorio y prepara un entorno Python compatible. Los assets oficiales deben seleccionarse localmente; no se descargan ni se incluyen automáticamente.
+Clone the repository and prepare a compatible Python environment. Official assets must be selected locally; they are never downloaded or included automatically.
 
 ```powershell
-# Interfaz de Agente RME
+# Agente RME interface
 python rme_ai_studio_launcher.py
 
-# Superficie CLI disponible
+# Available CLI surface
 python rme.py --help
 
-# Diagnóstico del núcleo
+# Core diagnostics
 python rme.py health
 ```
 
-La arquitectura detallada y las reglas obligatorias se encuentran en [docs/wiki/README.md](docs/wiki/README.md).
+Detailed architecture and mandatory rules are in [docs/wiki/README.md](docs/wiki/README.md).
 
-## Estado del proyecto
+## Project status
 
-**RME Agente AI Alpha** está en desarrollo activo. Ya cuenta con base funcional para lectura OTBM, materiales híbridos, brushes, Planner versionado, decoder de packs, render y edición asistida con casas y spawns.
+**RME Agente AI Alpha** is under active development. It already has a functional base for OTBM reading, hybrid materials, brushes, versioned Planner, pack decoder, render and assisted editing with houses and spawns.
 
-- [x] Soporte híbrido de cliente (carpeta completa, cualquier versión)
-- [x] Planner e IAs contra materiales del pack activo
-- [x] Creación de casas por IA con gates certificados
-- [x] Respawns en áreas decididos por el core
-- [x] Contratos MCP + kernel CLI en el núcleo
-- [ ] Paridad total interactiva con RME
-- [ ] Generación autónoma consistente de mapas profesionales
+- [x] Hybrid client support (full folder, any version)
+- [x] Planner & AIs against active-pack materials
+- [x] AI house creation with certified gates
+- [x] Area respawns decided by the core
+- [x] MCP contracts + CLI kernel in the core
+- [ ] Full interactive parity with RME
+- [ ] Consistent autonomous generation of professional maps
 
-No se considera terminada una función por mostrar una interfaz o producir un archivo. Cada bloque debe probarse contra datos oficiales, abrirse correctamente en Canary/RME y superar validaciones visuales, estructurales y de jugabilidad.
+A feature is not considered finished just because it shows a UI or produces a file. Every block must be tested against official data, open correctly in Canary/RME and pass visual, structural and gameplay validations.
 
-## Metas de desarrollo
+## Development goals
 
-### Corto plazo
+### Short term
 
-- Completar la paridad interactiva de menús, shortcuts y herramientas RME restantes.
-- Cerrar la orientación contextual de walls, mountains, roofs y doodads.
-- Fortalecer la generación de biomas con familias y densidades coherentes.
-- Ampliar los inventarios híbridos a criaturas y outfits por pack.
+- Complete interactive parity of remaining RME menus, shortcuts and tools
+- Close contextual orientation of walls, mountains, roofs and doodads
+- Strengthen biome generation with coherent families and densities
+- Extend hybrid inventories to creatures and outfits per pack
 
-### Mediano plazo
+### Medium term
 
-- Generar ciudades, hunts, cuevas e islas pequeñas con calidad jugable repetible.
-- Completar la simulación de rutas, spawns, zonas seguras y conectividad vertical.
-- Ampliar el ciclo de aprendizaje con QA automática y validación humana.
-- Alcanzar comparación visual consistente entre Workspace y Canary/RME.
+- Generate cities, hunts, caves and small islands with repeatable playable quality
+- Complete route, spawn, safe-zone and vertical-connectivity simulation
+- Expand the learning cycle with automatic QA and human validation
+- Achieve consistent visual comparison between Workspace and Canary/RME
 
-### Visión
+### Vision
 
-Construir un editor OpenTibia moderno donde el usuario y la IA trabajen sobre el mismo mapa en tiempo real: diseñar, observar, corregir, validar y exportar sin abandonar las reglas reales del ecosistema RME.
+Build a modern OpenTibia editor where the user and the AI work on the same map in real time: design, observe, correct, validate and export without leaving the real rules of the RME ecosystem.
 
-## Principios del proyecto
+## Project principles
 
-- Solo código funcional respaldado por fuentes OpenTibia y la wiki del proyecto.
-- Prohibido inventar IDs, flags, brushes o resultados de validación.
-- Los mapas de referencia enseñan estilo y métricas; nunca se copia su geometría.
-- Toda mutación importante debe ser transaccional y reversible.
-- Toda propuesta de IA requiere aprobación humana; ningún bot ni automatización del juego.
-- Las credenciales y datos personales no se almacenan en Git.
-- Ningún archivo normal de Git puede alcanzar 95 MiB.
-- Los builds antiguos se reemplazan al producir una nueva versión válida.
+- Only functional code backed by OpenTibia sources and the project wiki
+- Forbidden to invent IDs, flags, brushes or validation results
+- Reference maps teach style and metrics; their geometry is never copied
+- Every important mutation must be transactional and reversible
+- Every AI proposal requires human approval; no bot or game automation
+- Credentials and personal data are never stored in Git
+- No normal Git file may reach 95 MiB
+- Old builds are replaced when a new valid version is produced
 
-## Desarrollo y autor
+## Development and author
 
-RME Agente AI es creado y desarrollado por **Ricker72**.
+RME Agente AI is created and developed by **Ricker72**.
 
 - GitHub: [github.com/ricker72](https://github.com/ricker72)
-- Portafolio: [ricker72.github.io](https://ricker72.github.io/)
+- Portfolio: [ricker72.github.io](https://ricker72.github.io/)
 
-En el portafolio se publicarán noticias del desarrollo, futuros parches, herramientas adicionales y avances de RME Workspace.
+Development news, future patches, additional tools and RME Workspace progress will be published on the portfolio.
 
-## Contribuciones
+## Contributions
 
-Antes de modificar código es obligatorio leer [AGENTS.md](AGENTS.md) y la [wiki técnica](docs/wiki/README.md). Toda contribución debe:
+Before modifying code it is mandatory to read [AGENTS.md](AGENTS.md) and the [technical wiki](docs/wiki/README.md). Every contribution must:
 
-1. Identificar la fuente oficial que define el comportamiento.
-2. Trabajar sobre la ruta de runtime activa.
-3. Evitar datos inventados y motores duplicados.
-4. Ejecutar validaciones reales del subsistema modificado.
-5. Pasar los controles de secretos y tamaño antes de publicar.
+1. Identify the official source that defines the behaviour
+2. Work on the active runtime path
+3. Avoid invented data and duplicated engines
+4. Run real validations of the modified subsystem
+5. Pass secret and size controls before publishing
 
 ```powershell
 python scripts/secret_guard.py --tracked --history
 python scripts/github_size_guard.py --tracked --history
 ```
 
-## Aviso legal
+## Legal notice
 
-- Tibia es una marca de CipSoft GmbH. RME Agente AI es un proyecto independiente para el ecosistema OpenTibia y no está afiliado ni respaldado por CipSoft.
-- Este software no distribuye assets oficiales de Tibia: cada usuario aporta su propia copia local del cliente.
-- Las funciones de IA son de **asistencia a la edición offline**: generan propuestas que un humano revisa y aprueba. No automatizan el juego ni interactúan con servicios en línea.
+- Tibia is a trademark of CipSoft GmbH. RME Agente AI is an independent project for the OpenTibia ecosystem and is not affiliated with or endorsed by CipSoft.
+- This software does not distribute official Tibia assets: each user supplies their own local copy of the client.
+- AI features are for **offline editing assistance**: they generate proposals that a human reviews and approves. They do not automate the game or interact with online services.
 
 <div align="center">
 
-**Diseñar, observar, corregir y exportar mapas OpenTibia con conocimiento real de RME. 🤖🗺️✨**
+**Design, observe, correct and export OpenTibia maps with real RME knowledge. 🤖🗺️✨**
 
 </div>
