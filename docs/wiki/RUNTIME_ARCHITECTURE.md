@@ -6,6 +6,7 @@
 - `rme.py` exposes the supported agent entry surface.
 - `core/world_generator/color_first_map_pipeline.py` coordinates semantic planning, material resolution, ecological distribution, criticism, and OTBM materialization.
 - `core/world_generator/planner_knowledge_database.py` compiles official catalogs and abstract reference knowledge into SQLite.
+- `core/world_generator/procedural_governance.py` defines the shared reference-first workflow, floor range, asset authority, and collision policy.
 - `core/world_generator/reference_corpus_live_service.py` watches the complete
   reference corpus, rebuilds it in a staging database, validates integrity, and
   publishes it without stopping live Planner readers.
@@ -91,3 +92,8 @@ new runtime can replace a verified stale local instance without binding two serv
 Protocol v4 also exposes authenticated live-reference status and refresh routes.
 The server always writes to the user's writable Planner database; a packaged
 database is copied there once and is never mutated in place.
+
+Procedural generation is reference-first: map evidence precedes asset extraction,
+satellite/template resolution, semantic layout, and materialization. The Core audit
+reports spatial-rule violations for gameplay content placed in water, borders, or
+mountain interiors.

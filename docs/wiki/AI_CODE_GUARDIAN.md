@@ -21,6 +21,15 @@ This policy is mandatory before any AI or human-assisted coding in Agente RME AI
 
 Semantic intent must flow through Planner, contextual material resolution, certified brush engines, atomic transactions, OTBM validation, visual QA, and human approval when applicable. Model output never has authority to write a concrete game ID directly.
 
+## Procedural reference-first contract
+
+Every generation first studies a supplied reference map, or requests its path.
+The Planner extracts official names and IDs, resolves satellites/templates, and
+may inspect `map-*.dat`, `staticmapdata-*.dat`, and `staticdata-*.dat` as evidence.
+It then creates a unique semantic layout across floors 0–15 before materialization.
+The certified Core rejects gameplay content crossing water, borders, or mountain
+interiors. Local and configured models receive identical workflow and authority limits.
+
 ## Completion proof
 
 Run the real entry point and subsystem-specific checks. Do not claim parity or compatibility from syntax checks alone. Update this wiki and the Planner knowledge database only with verified facts and explicit provenance.

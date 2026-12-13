@@ -10,6 +10,7 @@ from core.world_generator.semantic_color_blueprint import (
     BlueprintLayer,
     SemanticColorBlueprint,
 )
+from core.world_generator.procedural_governance import PROCEDURAL_WORKFLOW
 from core.world_generator.contextual_ground_selector import ContextualGroundBrushSelector, GroundContext
 
 
@@ -144,6 +145,12 @@ def build_mapper_plan(
             "minimum_hunt_routes": 3,
             "reference_policy": "world.otbm/OTMapGen provide abstract proportions only, never copied tile chunks",
             "otmapgen_reference_ready": (otmapgen_reference_report or {}).get("status") == "PASS",
+            "procedural_workflow": list(PROCEDURAL_WORKFLOW),
+            "asset_authority": "active appearances.dat + catalog-content.json + certified materials",
+            "satellite_policy": "every selected asset requires an official satellite/template resolution",
+            "spatial_collision_policy": ["water", "border", "mountain_interior"],
+            "floor_range": [0, 15],
+            "unique_layout_required": True,
         },
         reference_style=(world_style_profile.to_dict() if hasattr(world_style_profile, "to_dict") else dict(world_style_profile or {})),
     )

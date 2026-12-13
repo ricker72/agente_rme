@@ -141,6 +141,20 @@ class EditableMap:
     def dirty_positions(self) -> list[Position]:
         return sorted(self.modified)
 
+    def validate_spatial_rules(self) -> dict[str, object]:
+        """Certified pre-materialization collision audit for semantic zones."""
+        violations: list[dict[str, object]] = []
+        blocked = {"water", "deep_water", "ocean", "river", "lake", "mountain_interior", "mountain_core", "border", "water_edge"}
+        for tile in self.tiles.values():
+            zones = {str(zone).casefold() for zone in tile.zones}
+            collision = zones & blocked
+            if not collision:
+                continue
+            has_gameplay = bool(tile.items or tile.house_id or tile.spawn_monsters or tile.spawn_npcs or tile.waypoint)
+            if has_gameplay:
+                violations.append({"position": tile.position, "zones": sorted(collision), "reason": "gameplay content crosses forbidden spatial zone"})
+        return {"status": "PASS" if not violations else "BLOCKED", "violations": violations, "checked_tiles": len(self.tiles)}
+
     def mark_dirty(self, position: Position, reason: str = "edit") -> None:
         self.modified.mark(tuple(position), reason)
 

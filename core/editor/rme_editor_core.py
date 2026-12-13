@@ -59,6 +59,7 @@ class RMEEditorCore:
             "item_catalog": self.item_catalog.audit(),
             "material_catalog": self.material_catalog.audit(),
             "editable_map": self.map.audit(),
+            "spatial_rules": self.map.validate_spatial_rules(),
             "action_queue": self.actions.audit(),
             "brush_postprocessor": self.postprocessor.audit(),
             "gameplay_p1": self.gameplay.audit(),

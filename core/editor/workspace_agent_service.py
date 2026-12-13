@@ -14,6 +14,7 @@ from core.world_generator.color_first_map_pipeline import generate_color_first_m
 from core.world_generator.experience_learning_loop import ExperienceLearningLoop
 from core.world_generator.planner_database_client import PlannerDatabaseClient
 from core.editor.planner_bridge import WorkspacePlannerBridge
+from core.world_generator.procedural_governance import governed_objective, PROCEDURAL_WORKFLOW
 
 logger = logging.getLogger("rme_agent.workspace_agent_service")
 
@@ -107,7 +108,11 @@ class WorkspaceAgentService:
                 provider_mode = provider_order.split(",", 1)[0].strip() if provider_order else None
                 if provider_mode not in {None, "auto", "ollama", "openrouter", "paxsenix", "custom", "triple_consensus"}:
                     provider_mode = None
-                plan, audit = self.planner.create_plan(objective, provider_mode=provider_mode)
+                plan, audit = self.planner.create_plan(
+                    governed_objective(objective), provider_mode=provider_mode
+                )
+                audit = dict(audit)
+                audit["procedural_workflow"] = list(PROCEDURAL_WORKFLOW)
                 result["plan"] = plan
                 result["audit"] = dict(audit)
             except BaseException as exc:  # propagate the certified boundary failure
@@ -177,6 +182,7 @@ class WorkspaceAgentService:
             "official_material_root": str(self.material_root) if self.material_root else "auto",
             "ui_writes_tiles_directly": False,
             "reused_certified_proposal_plan": reused_certified_plan,
+            "procedural_workflow": list(PROCEDURAL_WORKFLOW),
         }
         return report
 
