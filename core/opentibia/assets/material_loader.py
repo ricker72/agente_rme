@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import xml.etree.ElementTree as ET
 import re
+from dataclasses import replace
 from pathlib import Path
 
 from .asset_database import OpenTibiaAsset, OpenTibiaBrush
@@ -145,6 +146,14 @@ class BrushMaterialLoader:
                     server_look_id=server_look_id,
                     grammar=grammar,
                 )
+        icy = brushes.get("icy mountain")
+        ice = brushes.get("ice mountain")
+        if icy is not None and ice is not None and not icy.item_ids:
+            brushes["icy mountain"] = replace(
+                ice,
+                name="icy mountain",
+                source_file=f"{ice.source_file}; compatibility-alias=icy mountain",
+            )
         return brushes
 
 

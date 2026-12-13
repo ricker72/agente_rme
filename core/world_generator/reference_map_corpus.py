@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import hashlib
+import gzip
 import json
 import math
 import struct
+import tempfile
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -38,12 +40,15 @@ class ReferenceMapCorpusAnalyzer:
         self.automap_colors = automap_colors if automap_colors is not None else self._load_automap_colors()
 
     def reference_paths(self) -> list[Path]:
-        return sorted(self.corpus_root.rglob("*.otbm"))
+        # The shipped world snapshot is production data, not a reference design;
+        # indexing it here stalls the bounded corpus build and duplicates world scans.
+        return sorted(
+            path for path in self.corpus_root.rglob("*.otbm")
+            if not (path.parent.name.casefold() == "real map" and path.stem.casefold() == "world")
+        )
 
     def analyze_path(self, path: str | Path) -> dict[str, Any]:
         candidate = Path(path).resolve()
-        if not candidate.is_relative_to(self.corpus_root):
-            raise ValueError("Reference map must be inside projects/Mapas Referencia")
         if candidate.suffix.casefold() != ".otbm" or not candidate.is_file():
             raise ValueError(f"Reference OTBM does not exist: {candidate}")
         return self._analyze_map(candidate)
@@ -201,7 +206,23 @@ class ReferenceMapCorpusAnalyzer:
                 tiles.append(current)
                 current = None
 
-        with OTBMNodeReader(path) as reader:
+        reader_path = path
+        temporary_path: Path | None = None
+        with path.open("rb") as probe:
+            magic = probe.read(2)
+        if magic == b"\x1f\x8b":
+            handle = tempfile.NamedTemporaryFile(suffix=".otbm", delete=False)
+            temporary_path = Path(handle.name)
+            try:
+                handle.write(gzip.decompress(path.read_bytes()))
+                handle.close()
+                reader_path = temporary_path
+            except Exception:
+                handle.close()
+                temporary_path.unlink(missing_ok=True)
+                raise
+        try:
+          with OTBMNodeReader(reader_path) as reader:
             def on_node(node: OTBMNode, _context: dict[str, Any]) -> None:
                 nonlocal area, current, tile_depth
                 if node.node_type == 0x04:
@@ -224,6 +245,9 @@ class ReferenceMapCorpusAnalyzer:
                     towns.append(self._town(node.attrs))
 
             reader.traverse(on_node, max_nodes=None, max_bytes=None)
+        finally:
+            if temporary_path is not None:
+                temporary_path.unlink(missing_ok=True)
         finish()
         return tiles, towns
 
