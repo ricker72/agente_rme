@@ -866,16 +866,30 @@ class PlannerKnowledgeDatabase:
         }
         report = ReferenceMapCorpusAnalyzer(root, automap_colors=automap_colors).write()
         if report.get("status") != "PASS":
-            raise ValueError("Reference map corpus analysis did not pass")
+            blocked = [
+                str(profile.get("source", profile.get("name", "unknown")))
+                for profile in report.get("profiles", ())
+                if profile.get("status") != "PASS"
+            ]
+            raise ValueError(
+                "Reference map corpus analysis did not pass: "
+                + ", ".join(blocked[:12])
+            )
+        used_names: set[str] = set()
         for profile in report["profiles"]:
             dimensions = profile["dimensions"]
             town = profile["town"]
+            source_name = str(profile.get("source", ""))
+            map_name = str(profile.get("name", "reference"))
+            if map_name in used_names:
+                map_name = f"{map_name} [{Path(source_name).parent.as_posix()}]"
+            used_names.add(map_name)
             cursor = db.execute(
                 "INSERT INTO reference_maps(name, source, source_sha256, bytes, tile_count, width, height, "
                 "min_floor, max_floor, town_name, town_x, town_y, town_z, profile_json) "
                 "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (
-                    profile["name"], profile["source"], profile["source_sha256"], profile["bytes"],
+                    map_name, profile["source"], profile["source_sha256"], profile["bytes"],
                     profile["tile_count"], dimensions["width"], dimensions["height"],
                     dimensions["min_floor"], dimensions["max_floor"], town["name"], town["x"],
                     town["y"], town["z"], json.dumps(profile, sort_keys=True),
@@ -992,14 +1006,14 @@ class PlannerKnowledgeDatabase:
             "VALUES (?, ?, ?, ?)",
             (
                 (
-                    archetype["name"], archetype["source_count"],
+                    f"{archetype['name']} [{index}]", archetype["source_count"],
                     json.dumps({
                         "dimensions": archetype["dimensions"],
                         "category_mix": archetype["category_mix"],
                     }, sort_keys=True),
                     json.dumps(archetype["generation_rules"], sort_keys=True),
                 )
-                for archetype in report["archetypes"]
+                for index, archetype in enumerate(report["archetypes"], 1)
             ),
         )
 
